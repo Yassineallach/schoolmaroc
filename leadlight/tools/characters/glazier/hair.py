@@ -31,18 +31,19 @@ def at(turn, z):
     return np.array([np.sin(a) * SIDE * k, MID[1] - np.cos(a) * 80 * k, z])
 
 
-def clump(m, number, root, tip, wide, high, off, lean=0.0, blunt=0.0, loose=1.0):
+def clump(m, number, root, tip, wide, high, off, lean=0.0, blunt=0.0, slim=0.40, loose=1.0):
     """A thick tuft of folded paper, closed below. It is highest in its middle, by `high`, and its tip stands off the head by
-    `off`. lean moves its highest fold to one side, blunt gives the tip two corners."""
+    `off`. lean moves its highest fold to one side, blunt gives the tip two corners, and a
+    small slim makes it a long point."""
     root, tip = np.asarray(root, float), np.asarray(tip, float)
     mid = on_head((root + tip) / 2)
     side = unit(np.cross(tip - root, mid[1]))
     at_ = lambda s, x, out: on_head(root + (tip - root) * s + side * x * wide, out)[0]
-    p = [at_(0, 0, 3), at_(0.42, -0.5, 2), at_(0.78, -0.40, 0.45 * off), at_(1, -blunt / 2, off), at_(1, blunt / 2, off), at_(0.74, 0.42, 0.45 * off), at_(0.38, 0.5, 2),
+    p = [at_(0, 0, 3), at_(0.42, -0.5, 2), at_(0.78, -slim, 0.45 * off), at_(1, -blunt / 2, off), at_(1, blunt / 2, off), at_(0.74, slim, 0.45 * off), at_(0.38, 0.5, 2),
          at_(0.62, lean, high + 0.55 * off), at_(1.02, 0, -4)]
     free = np.array([0.1, 0.25, 0.65, 1, 1, 0.65, 0.25, 0.5, 0.4]) * loose
     i = m.points(np.array(p), free)
-    q = np.array([[0, 0], [-0.5, 0.42], [-0.40, 0.78], [-blunt / 2, 1], [blunt / 2, 1], [0.42, 0.74], [0.5, 0.38], [lean, 0.62], [0, 0.7]]) * [wide, 100] + [number * 200, 0]
+    q = np.array([[0, 0], [-0.5, 0.42], [-slim, 0.78], [-blunt / 2, 1], [blunt / 2, 1], [slim, 0.74], [0.5, 0.38], [lean, 0.62], [0, 0.7]]) * [wide, 100] + [number * 200, 0]
     faces = [((0, 1, 7), 0), ((1, 2, 7), 0), ((2, 3, 7), 0), ((4, 5, 7), 0), ((5, 6, 7), 0), ((6, 0, 7), 0), ((2, 1, 8), 1), ((3, 2, 8), 1), ((5, 4, 8), 1), ((6, 5, 8), 1)]
     if blunt:
         faces += [((3, 4, 7), 0), ((4, 3, 8), 1)]
@@ -57,7 +58,7 @@ def clump(m, number, root, tip, wide, high, off, lean=0.0, blunt=0.0, loose=1.0)
 
 
 def rows():
-    """The tufts round the head, row over row, each a little different: (root, tip, width, height, off, lean, blunt)."""
+    """The tufts round the head, row over row, each a little different: root, tip, width, height, off, lean and blunt."""
     rng = np.random.default_rng(23)
     out = []
     # Turns from and to, how many, height of the roots and of the tips, width, height, how far the tips stand off.
@@ -70,14 +71,14 @@ def rows():
 
 
 TOP = np.array([0.0, 24.0, 552.0])  # where the folds of the crown meet
-# Fringe and sides by hand: root, tip, width, height, off, lean, blunt.
+# Fringe and sides by hand: as above, and how slim the tip is.
 FRONT_ROW = [
     # before the ears
     (at(68, 500), at(66, 430), 30, 6, 4, 0, 0.0), (at(-68, 500), at(-66, 434), 30, 6, 4, 0, 0.0),
     # his right of the parting
-    (at(-88, 532), at(-104, 474), 72, 15, 36, 0.15, 0.0), (at(-50, 538), at(-70, 460), 66, 12, 18, -0.2, 0.26), (at(-26, 541), at(-44, 474), 46, 9, 9, 0.15, 0.0),
-    # his left of it: the fringe sweeps over the forehead
-    (at(88, 532), at(104, 472), 72, 15, 36, 0.1, 0.0), (at(30, 540), at(76, 462), 70, 15, 25, -0.15, 0.0), (at(-8, 542), at(46, 468), 66, 12, 14, 0.2, 0.24), (at(-20, 543), at(13, 480), 52, 9, 8, -0.15, 0.0),
+    (at(-72, 540), at(-97, 488), 64, 12, 40, 0.15, 0.0, 0.30), (at(-58, 538), at(-84, 458), 60, 14, 28, 0.15, 0.0, 0.30), (at(-36, 534), at(-57, 455), 50, 12, 14, -0.15, 0.0, 0.27),
+    # his left of it: the fringe sweeps far over the forehead, each tuft longer than the last
+    (at(36, 547), at(90, 464), 76, 16, 38, 0.1, 0.0, 0.28), (at(-4, 545), at(64, 454), 68, 15, 24, -0.1, 0.0, 0.26), (at(-22, 536), at(39, 463), 56, 13, 16, -0.1, 0.0, 0.25), (at(-34, 521), at(12, 474), 42, 10, 10, 0, 0.0, 0.25),
 ]
 
 
@@ -85,7 +86,7 @@ def star():
     """The crown: big tufts whose folds all meet in one point, and which reach down unevenly."""
     out = []
     # Turn, height of the tip, width, height, how far the tip stands off, blunt.
-    for a, z, wide, high, off, blunt in ((-62, 515, 70, 12, 40, 0), (-24, 508, 66, 12, 24, 0.26), (14, 512, 60, 11, 21, 0), (48, 506, 72, 13, 32, 0.24), (86, 520, 62, 12, 48, 0),
+    for a, z, wide, high, off, blunt in ((-66, 521, 70, 13, 40, 0), (-30, 524, 62, 14, 30, 0), (6, 509, 72, 14, 24, 0), (42, 501, 74, 14, 30, 0.2), (76, 530, 60, 13, 56, 0),
                                          (122, 512, 68, 12, 38, 0), (160, 520, 62, 11, 40, 0.24), (196, 511, 70, 13, 35, 0), (232, 522, 62, 11, 46, 0), (264, 513, 66, 12, 41, 0.24)):
         out.append((TOP, at(a, z), wide, high, off, 0.2 if blunt else -0.15, blunt))
     return out
@@ -97,8 +98,8 @@ SHORT = 4  # so many tufts, at the nape, swing less
 def hair():
     m = Paper()
     cap(m)
-    for n, (root, tip, wide, high, off, lean, blunt) in enumerate(rows() + FRONT_ROW + star()):
-        clump(m, n + 1, root, tip, wide, high, off, lean, blunt, 0.58 if n < SHORT else 1.0)
+    for n, row in enumerate(rows() + FRONT_ROW + star()):
+        clump(m, n + 1, *row, loose=0.58 if n < SHORT else 1.0)
     return m
 
 
@@ -111,7 +112,7 @@ def cap(m):
         row = []
         for k, a in enumerate(turn):
             b = min(a, 360 - a)
-            low = np.interp(b, [0, 48, 66, 84, 112, 126], [522, 516, 470, 464, 440, 408])
+            low = np.interp(b, [0, 48, 66, 84, 112, 126], [504, 499, 470, 464, 440, 408])
             teeth = 20 * (k % 2) * (z == 404 and b > 120)  # the nape ends in points
             row.append(on_head(at(a, max(z, low) - teeth), -6.0)[0])
         rows.append(row)

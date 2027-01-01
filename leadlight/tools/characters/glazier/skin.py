@@ -226,8 +226,8 @@ class Skin:
             # Creases go darker and warmer, never black.
             strong = np.array([{"Skin": .5, "Skin_Shade": .5, "Ear": .5, "Hair": 1.15, "Linen": .8}.get(m, 1.0) for m in self.mat])[np.maximum(self.face, 0)]
             strong = np.where(done, 0.3 * strong, strong)  # the sheet has its own shade
-            # The panels of the tunic part in a run and show what they cover at rest.
-            least = np.array([0.72 * (m == "Tunic") for m in self.mat])[np.maximum(self.face, 0)]
+            # Panels of the tunic and tufts of hair part in motion and show what they cover at rest.
+            least = np.array([{"Tunic": 0.72, "Hair": 0.66}.get(m, 0.0) for m in self.mat])[np.maximum(self.face, 0)]
             k = np.clip(1 - strong * (1 - shade), least, 1)[..., None]
             out = out * (k + (1 - k) * np.array([0.50, 0.42, 0.44]))
         from scipy.ndimage import distance_transform_edt

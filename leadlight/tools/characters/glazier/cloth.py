@@ -60,14 +60,15 @@ def cowl():
     n = 16
     t = np.arange(n) * 2 * PI / n
     c = np.cos(t)
-    f, b = np.maximum(c, 0), np.maximum(-c, 0)
+    b = np.maximum(-c, 0)
     rng = np.random.default_rng(12)
     j = lambda k: rng.uniform(-k, k, n)
 
     def row(rx, front, back, z):
         return np.concatenate([ring(t, rx, front, back), z[:, None]], -1)
-    rows = [row(30, 24, 28, 356 - 7 * f + 2 * b), row(37, 31, 37, 373 - 10 * f + 2 * b), row(56, 37, 54, 365 - 13 * f ** 2 - 7 * b ** 2 + j(1.5)), row(70 + j(1.5), 43, 68, 347 - 15 * f ** 3 - 42 * b ** 3),
-            row(64, 38, 60, 344 - 13 * f ** 3 - 38 * b ** 3), row(48, 33, 42, 352 - 9 * f - 10 * b)]
+    v = (c > 0) * (1 - np.abs(np.sin(t)))  # straight edges that meet in a point on his chest
+    rows = [row(30, 24, 28, 356 - 9 * v + 2 * b), row(37, 31, 37, 373 - 13 * v + 2 * b), row(56, 39, 54, 365 - 20 * v - 7 * b ** 2 + j(1.5) * (c < 0.9)), row(70 + j(1.5), 48, 68, 348 - 27 * v - 42 * b ** 3),
+            row(64, 42, 60, 345 - 25 * v - 38 * b ** 3), row(48, 34, 42, 352 - 11 * v - 10 * b)]
     m.rings(np.array(rows), 0, seed=5)
     return m
 
