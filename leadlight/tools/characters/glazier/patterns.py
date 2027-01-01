@@ -90,9 +90,9 @@ def hair(x):
     left = np.stack([out[:, 1], -out[:, 0], 0 * t], -1)
     turn = ((x["nor"] - out) * (left * 0.30 + np.array([0, 0, 0.95]))).sum(1)
     a, d, _ = cells(x["st"] * [1, 0.7], 21, 8)
-    c = tones(x, 1.5 * np.clip(turn, -0.8, 0.8) + 0.45 * smooth(0.05, 0.7, t) - 0.25 + 0.12 * own + 0.10 * a + 0.12 * x["tone"] + 0.22 * smooth(9, 0, x["fold"]))
-    c = blend(c, x["line"], ink(d, 0.35, x["px"]) * 0.22)
-    return blend(c, x["line"], ink(x["fold"], 0.62, x["px"]) * 0.85 * smooth(0.0, 0.25, t))
+    c = tones(x, 1.5 * np.clip(turn, -0.8, 0.8) + 0.30 * smooth(0.0, 0.6, t) - 0.10 + 0.12 * own + 0.10 * a + 0.12 * x["tone"] + 0.22 * smooth(9, 0, x["fold"]))
+    c = blend(c, x["line"], ink(d, 0.35, x["px"]) * 0.08)
+    return blend(c, x["line"], ink(x["fold"], 0.55, x["px"]) * 0.6 * smooth(0.0, 0.25, t))
 
 
 def hair_under(x):

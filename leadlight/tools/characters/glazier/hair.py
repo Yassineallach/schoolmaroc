@@ -1,6 +1,7 @@
-"""Hair of folded paper: big angular locks, layer over layer, whose folds meet in one point on the crown.
+"""Hair of folded paper, as on the reference sheet: a few layers of big locks.
 
-The same hairstyle as art/origami_hair/origami_hair.py, fitted to this head and its ears."""
+Each layer is one surface. Its ridges run from the crown to the points and neighbours share the valley between them,
+so that no lock cuts through another."""
 import bpy  # noqa: F401  brings mathutils
 import numpy as np
 from lib import unit
@@ -33,151 +34,119 @@ def at(turn, z):
     return np.array([np.sin(a) * SIDE * k, MID[1] - np.cos(a) * 80 * k, z])
 
 
-WHORL = MID + [-6, 12, 76]
-
-# Every lock: name, root, tip, width, height of its ridge, where the ridge lies across it, how far it bends sideways.
-# Places are measured from MID. Locks without a root start in the whorl.
-LOCKS = {
-    "Crown": [
-        ("Front_Left_Wing", None, (87, -26, 79), 68, 14, -0.02, 6),
-        ("Left_Wing", None, (124, 2, 41), 51, 11, -0.19, 5),
-        ("Left_Back", None, (107, 64, 13), 68, 17, 0.08, -9),
-        ("Back_Left", None, (46, 93, 57), 64, 14, -0.2, 8),
-        ("Back", None, (18, 129, 9), 64, 16, 0.2, -14),
-        ("Back_Right", None, (-34, 92, 29), 59, 13, -0.13, -10),
-        ("Right_Back", None, (-72, 62, 40), 59, 7, 0.05, 3),
-        ("Right_Wing", None, (-115, 1, 28), 65, 12, 0.04, -8),
-        ("Right_Front", None, (-119, -40, 5), 56, 7, 0.04, 1),
-        ("Front_Right", None, (-79, -95, 28), 61, 12, -0.18, -4),
-        ("Front", None, (58, -84, 46), 58, 14, 0.05, 24),
-        ("Front_Left", None, (115, -69, 34), 76, 16, -0.06, 16),
-    ],
-    "Fringe": [
-        ("Parting_Curl", (-44, -46, 54), (11, -108, 43), 31, 11, 0.13, 7),
-        ("Sweep_1", (-46, -58, 61), (9, -90, 10), 42, 12, -0.21, 13),
-        ("Sweep_2", (-6, -43, 62), (44, -82, 2), 66, 15, 0.14, 7),
-        ("Sweep_3", (8, -50, 76), (88, -46, -25), 65, 13, -0.22, 13),
-        ("Sweep_4", (41, -27, 66), (128, -38, -15), 69, 17, -0.05, -6),
-        ("Right_1", (-41, -51, 44), (-57, -90, -14), 39, 15, 0.12, -7),
-        ("Right_2", (-48, -49, 55), (-92, -62, -9), 59, 16, -0.19, -3),
-        ("Right_3", (-57, -35, 58), (-107, -22, -7), 61, 15, 0.06, -10),
-    ],
-    "Side_Left": [
-        ("Sideburn", (72, -26, 16), (68, -30, -42), 28, 7, 0.08, 2),
-        ("Over_Ear", (58, 8, 69), (117, 13, -23), 74, 13, -0.22, 7),
-        ("Behind_Ear_1", (67, 43, 46), (102, 57, -12), 53, 18, 0.19, -7),
-        ("Behind_Ear_2", (54, 40, 20), (78, 68, -54), 56, 12, -0.09, 9),
-        ("Low", (48, 47, -16), (52, 72, -83), 34, 11, 0.04, -8),
-    ],
-    "Side_Right": [
-        ("Sideburn", (-72, -26, 16), (-68, -32, -38), 28, 7, -0.08, -2),
-        ("Over_Ear", (-49, 13, 48), (-113, 2, -13), 58, 15, 0.14, -1),
-        ("Behind_Ear_1", (-72, 47, 50), (-102, 62, -6), 56, 15, -0.14, -1),
-        ("Behind_Ear_2", (-65, 43, 6), (-79, 75, -64), 47, 13, 0.25, -8),
-        ("Low", (-58, 67, -17), (-50, 79, -63), 35, 15, -0.25, 6),
-    ],
-    "Back": [
-        ("Upper_1", (38, 46, 61), (87, 82, -15), 69, 18, 0.07, -14),
-        ("Upper_2", (34, 52, 54), (30, 123, -24), 54, 16, -0.17, -10),
-        ("Upper_3", (1, 55, 64), (-23, 107, -18), 62, 17, 0.09, -14),
-        ("Upper_4", (-42, 37, 67), (-77, 105, -29), 66, 17, -0.12, -4),
-        ("Middle_1", (44, 74, 20), (65, 79, -69), 67, 16, -0.1, 2),
-        ("Middle_2", (14, 80, 18), (6, 103, -74), 56, 18, 0.05, -12),
-        ("Middle_3", (-14, 78, 17), (-31, 101, -44), 51, 15, -0.05, -12),
-        ("Middle_4", (-46, 73, 1), (-64, 91, -63), 49, 16, 0.1, -17),
-    ],
-    "Nape": [
-        ("Nape_1", (49, 75, -36), (60, 53, -101), 45, 10, 0.2, 6),
-        ("Nape_2", (23, 67, -7), (17, 87, -84), 50, 14, -0.17, -5),
-        ("Nape_3", (-8, 82, -31), (-20, 78, -90), 45, 10, 0.25, 5),
-        ("Nape_4", (-18, 52, -36), (-44, 64, -76), 42, 15, -0.24, 4),
-    ],
-}
-
-# Smaller points that split off a lock: where along it, to which side, and how long.
-SPLITS = {
-    "Crown_Front": (0.50, 1, 0.52), "Crown_Back_Right": (0.50, 1, 0.50),
-    "Fringe_Sweep_2": (0.46, -1, 0.50), 
-    "Side_Right_Behind_Ear_1": (0.48, 1, 0.50), "Back_Upper_2": (0.50, -1, 0.50), "Back_Middle_3": (0.48, 1, 0.50),
-}
-
-CALM = {"Nape": 0.58, "Side_Left_Sideburn": 0.4, "Side_Right_Sideburn": 0.4}  # these swing less
+SWEEP = 42
+WHORL = (-24, 2)  # degrees to the left and to the front
 
 
-def lock(root, tip, width, height, lean, bend, rng, crown):
-    """Points and triangles of one lock: a folded wedge of three rings (left edge, ridge, right edge, keel) and one sharp point.
-    The keel stays on the head while the ridge climbs. Locks of the crown start in the whorl, the others below the surface."""
-    def stands(p):
-        q, n = on_head(p)
-        return (p - q) @ n
-    stand = stands(tip)
-    layer = (2 if tip[2] - MID[2] > 40 else -2) if crown else 0  # high locks lie over low ones
-    along = unit(tip - root)
-    rows = []
-    first = (0.0, 0.05, 21 / height, 1.0) if crown else (0.0, 0.12, -4 / height, 7.0)
-    for r, (t, wide, high, keel) in enumerate((first, (0.34, 1.0, 1.2, 1.5), (0.67, 0.80, 1.15, 1.0))):
-        q, n = on_head(root + (tip - root) * t)
-        rise = stand * t ** 1.5
-        side = unit(np.cross(along, n))
-        q = q + side * bend * np.sin(np.pi * t)
-        j = rng.uniform(-1, 1, 6)
-        w = width * wide
-        fold = lean + (0.15 * (-1) ** r + 0.05 * j[0]) * (t > 0)
-        edge = 3 + layer * (t > 0) if t or crown else -6
-        rows += [q - side * w * (0.5 + 0.06 * j[1]) + n * (rise * 0.42 + edge + 2 * j[2] * t) + along * 5 * j[3] * t,
-                 q + side * w * fold + n * (rise + height * high + layer * (t > 0)),
-                 q + side * w * (0.5 + 0.06 * j[4]) + n * (rise * 0.42 + edge + 2 * j[5] * t) - along * 5 * j[3] * t,
-                 q - n * keel + n * rise * 0.06]
-    p = np.array(rows + [tip])
-    faces = []
-    for r in range(2):
-        for k in range(4):
-            a, b = r * 4 + k, r * 4 + (k + 1) % 4
-            c, d = b + 4, a + 4
-            if r == 0 and k > 1:
-                continue  # never seen
-            out = (p[a] + p[c] - p[b] - p[d]) @ (p[[a, b, c, d]].mean(0) - p[r * 4:r * 4 + 8].mean(0))
-            faces += [((a, b, c), k > 1), ((a, c, d), k > 1)] if out > 0 else [((a, b, d), k > 1), ((b, c, d), k > 1)]
-    return p, faces + [((8 + k, 8 + (k + 1) % 4, 12), k > 1) for k in range(4)]
+def spot(turn, down, out):
+    """A place by its turn from the front, in degrees to the left, and by how far it is down from the top: 90 is the
+    middle of the head. Below it a degree is 1.4 px."""
+    a = np.radians(turn)
+    if down < 90:
+        # The whole surface is turned and pushed to the hero's right at the top, so that the hair sweeps over to the left.
+        k = 1 - down / 90
+        a -= np.radians(SWEEP) * k
+        u = np.array([np.sin(a), np.cos(a)]) * down + np.array(WHORL) * k ** 1.5
+        a, down = np.arctan2(*u), np.hypot(*u)
+    if down <= 90:
+        d = np.radians(down)
+        p = MID + [np.sin(a) * np.sin(d) * SIDE, -np.cos(a) * np.sin(d) * (FRONT if np.cos(a) > 0 else BACK), np.cos(d) * UP]
+    else:
+        p = MID + [np.sin(a) * SIDE, -np.cos(a) * FRONT, -(down - 90) * 1.4]
+    return on_head(p, out)[0]
 
 
-def split(at, side, length, root, tip, width, height, rng):
-    """A smaller point beside the main one, grown out of the same lock."""
-    start = root + (tip - root) * at * 0.55
-    across = unit(np.cross(tip - root, on_head(root + (tip - root) * at)[1])) * side
-    q, n = on_head(root + (tip - root) * min(at + length, 0.97) + across * width * 0.74)
-    off = (tip - on_head(tip)[0]) @ on_head(tip)[1]
-    return lock(start + across * width * 0.16, q + n * max(off * 0.72, 8), width * 0.66, height * 0.8, 0.1 * side, 3 * side, rng, False)
+# Each lock: turn of its root and of its point, how far down the point is, how far it stands off the head.
+# Each layer: where its roots lie, the height of its ridges, whether it runs all the way round, its locks.
+CROWN = (4, 15, True, [
+    (-8, 16, 70, 24), (30, 50, 80, 27), (64, 74, 57, 48), (98, 106, 84, 32), (131, 140, 64, 34), (164, 172, 85, 28),
+    (199, 207, 62, 36), (233, 240, 85, 29), (266, 268, 70, 40), (300, 296, 86, 32), (335, 328, 70, 24)])
+MIDDLE = (44, 11, True, [
+    (-20, 12, 95, 13), (4, 42, 101, 16), (34, 70, 107, 24), (76, 92, 98, 36), (106, 115, 103, 33), (136, 143, 97, 34),
+    (165, 171, 109, 28), (195, 200, 97, 34), (224, 226, 107, 29), (252, 248, 98, 36), (280, 274, 103, 33), (304, 292, 106, 26), (325, 311, 103, 17)])
+LOWER = (80, 9, False, [(122, 127, 122, 24), (148, 153, 133, 23), (176, 180, 125, 28), (204, 208, 134, 23), (233, 233, 122, 24)])
+NAPE = (104, 7, False, [(134, 137, 143, 12), (157, 160, 152, 11), (180, 181, 147, 13), (203, 203, 153, 11), (226, 224, 143, 12)])
+LAYERS = (CROWN, 1.0), (MIDDLE, 1.0), (LOWER, 0.9), (NAPE, 0.58)  # with how much they swing
+PARTING = 12  # the lock of the middle layer that lies before the parting
 
 
-def add(m, number, p, faces, width, loose):
-    """Puts a lock on the paper. Across it the pattern runs in px, along it from 0 to 100."""
-    i = m.points(p, np.repeat([0.08, 0.35, 0.72, 1.0], [4, 4, 4, 1]) * loose)
-    q = np.array([[x * width, y] for y in (0, 34, 67) for x in (-0.5, 0, 0.5, 0)] + [[0, 100]]) + [number * 200, 0]
-    inside = p[:12].mean(0)
-    for f, under in faces:
-        a, b, c = p[list(f)]
-        face = np.cross(b - a, c - a)
-        if np.linalg.norm(face) > 1e-3:
-            f = f if face @ (a + b + c - 3 * inside) > 0 else f[::-1]
-            m.tri([i[k] for k in f], [q[k] for k in f], int(under))
+def layer(m, number, start, high, round_, locks, loose, rng):
+    """Ridges and valleys of one layer. A lock is a roof of two halves that ends in a point, folded once more in each half."""
+    n = len(locks)
+    L = np.array(locks, float)
+    L[L[:, 0] > 300, :2] -= 0 if round_ else 360
+    turn = lambda k, t: L[k, 0] + (L[k, 1] - L[k, 0]) * t
+    down = lambda k, t: start + (L[k, 2] - start) * t
+    near = lambda a, b: a + ((b - a + 180) % 360) - 180  # the same turn, next to a
+
+    def valley(k, t, out):
+        """Between lock k and the next. At the ends of an open layer it lies beside the last lock."""
+        if round_ or 0 <= k < n - 1:
+            i, j = k % n, (k + 1) % n
+            a = turn(i, t)
+            return spot((a + near(a, turn(j, t))) / 2, (down(i, t) + down(j, t)) / 2, out + 0.10 * (L[i, 3] + L[j, 3]) * t ** 2)
+        i, s = (0, -1) if k < 0 else (n - 1, 1)
+        return spot(turn(i, t) + 12 * s, down(i, t), out)
+
+    whole = start < 10  # the crown: all ridges meet in one point
+    top = m.points([spot(200, start, high + 1)], 0.05 * loose) if whole else None
+    V = {}
+    for k in range(-1, n):
+        if round_ and k < 0:
+            continue
+        notch = 0.66 if (not whole and round_ and k == PARTING) else 0.74 + rng.uniform(-0.04, 0.04)
+        p = ([] if whole else [valley(k, 0, -3)]) + [valley(k, 0.42, 3), valley(k, notch, 2)]
+        i = m.points(np.array(p), np.array(([] if whole else [0.05]) + [0.3, 0.55]) * loose)
+        V[k] = [top[0], *i] if whole else list(i)
+    for k in range(n):
+        off = L[k, 3]
+        ridge = [spot(turn(k, 0.42), down(k, 0.42), high + 0.14 * off), spot(turn(k, 0.76), down(k, 0.76), 0.85 * high + 0.58 * off), spot(turn(k, 1), down(k, 1), off)]
+        keel = spot(turn(k, 0.9), down(k, 0.9), -2)
+        r1, r2, tip, low = m.points(np.array(ridge + [keel]), np.array([0.35, 0.72, 1.0, 0.4]) * loose)
+        up = top[0] if whole else m.points([spot(turn(k, 0), start, 0)], 0.05 * loose)[0]
+        P = m.all()
+        wide = 30.0
+        for s, v in ((-1, V[(k - 1) % n if round_ else k - 1]), (1, V[k])):
+            # One more fold in each half, where its four corners would not lie flat.
+            g = 0.5 + rng.uniform(-0.08, 0.08)
+            a = (P[r1] * 0.45 + P[r2] * 0.55) * (1 - g) + (P[v[1]] * 0.4 + P[v[2]] * 0.6) * g
+            a += on_head(a)[1] * (2.5 + rng.uniform(-1, 1))
+            mid = m.points([a], 0.5 * loose)[0]
+            at_ = {up: (0, 0), r1: (0, 42), r2: (0, 76), tip: (0, 100), v[0]: (wide * s, 0), v[1]: (wide * s, 42), v[2]: (wide * s, 74), mid: (wide * 0.5 * s, 58), low: (0, 90)}
+            if whole:
+                at_[up] = (0, 0)
+            tris = [(up, r1, v[1]), (r1, mid, v[1]), (r1, r2, mid), (r2, tip, mid), (tip, v[2], mid), (v[2], v[1], mid)]
+            if not whole:
+                tris.append((up, v[1], v[0]))
+            for t in tris:
+                t = t if s > 0 else t[::-1]
+                m.tri(t, [np.add(at_[i], (number * 200, 0)) for i in t], 0)
+            t = (tip, low, v[2]) if s > 0 else (v[2], low, tip)
+            m.tri(t, [np.add(at_[i], (number * 200, 0)) for i in t], 1)
+        number += 1
+    return number
+
+
+def sideburn(m, number, s):
+    """A small folded lock before the ear, cut off at its end."""
+    p = np.array([(76, -22, 478), (76, 12, 480), (79.5, -4, 458), (71, -13, 439), (71, -1, 434), (62, -20, 474), (62, 12, 476)]) * [s, 1, 1]
+    i = m.points(p, [0.1, 0.1, 0.25, 0.4, 0.4, 0.1, 0.1])
+    q = np.array([(-16, 0), (16, 0), (0, 50), (-7, 94), (7, 100), (-16, 0), (16, 0)]) + [number * 200, 0]
+    for t, mat in (((0, 2, 1), 0), ((0, 3, 2), 0), ((3, 4, 2), 0), ((1, 2, 4), 0), ((0, 5, 3), 0), ((1, 4, 6), 0)):
+        t = t[::-1] if s < 0 else t
+        m.tri([i[k] for k in t], [q[k] for k in t], mat)
 
 
 def hair():
     m = Paper()
     cap(m)
-    rng = np.random.default_rng(7)
+    rng = np.random.default_rng(5)
     number = 1
-    for group, locks in LOCKS.items():
-        for name, root, tip, width, height, lean, bend in locks:
-            full = group + "_" + name
-            loose = CALM.get(full, CALM.get(group, 1.0))
-            root, tip = WHORL if root is None else MID + root, MID + tip
-            add(m, number, *lock(root, tip, width, height, lean, bend, rng, group == "Crown"), width, loose)
-            number += 1
-            if full in SPLITS:
-                add(m, number, *split(*SPLITS[full], root, tip, width, height, rng), width * 0.66, loose)
-                number += 1
+    for (start, high, round_, locks), loose in LAYERS:
+        number = layer(m, number, start, high, round_, locks, loose, rng)
+    for s in (-1, 1):
+        sideburn(m, number, s)
+        number += 1
     return m
 
 
