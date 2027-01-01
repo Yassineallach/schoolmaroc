@@ -39,6 +39,9 @@ var cust_drag := false
 
 func _ready() -> void:
 	autoplay = OS.get_cmdline_user_args().has("--autoplay")
+	# the racers move 60 times a second. On a faster display the camera would move in between, and everybody would seem to shiver
+	if DisplayServer.screen_get_refresh_rate() > 75.0:
+		Engine.max_fps = 60
 	stage = Stage.new()
 	add_child(stage)
 	fx = Fx.new()
@@ -87,6 +90,12 @@ func _back() -> void:
 		resume()
 	elif state == "round" or state == "intro":
 		pause()
+	elif ui.current == "confirm":
+		ui.screens.confirm.get_meta("no").call()
+	elif ui.current == "menu":
+		ui.confirm("LEAVE THE GAME?", "Everything you have earned is saved.", leave_game, "LEAVE", "STAY")
+	elif ui.current == "rewards":
+		to_menu()
 	elif ui.current == "keys":
 		ui.show_screen("settings")
 	elif ui.current == "settings" and ui.settings_return == "pause":
@@ -99,6 +108,10 @@ func _back() -> void:
 		ui.show_screen("menu")
 	elif ui.current == "customize":
 		close_customize()
+
+func leave_game() -> void:
+	G.write_save()
+	get_tree().quit()
 
 # ------------------------------------------------------------------ menu stage
 
@@ -304,6 +317,7 @@ func _free_bots() -> void:
 			if c.get_parent():
 				c.get_parent().remove_child(c)
 			c.queue_free()
+	MascotModel.tidy.call_deferred()
 
 func start_show(kind: String) -> void:
 	var s := {"kind": kind, "practice": false, "plan": G.plan_show(kind)}
@@ -515,7 +529,10 @@ func _next_round() -> void:
 	rnd.jolted.connect(_on_jolt)
 	rnd.teamwork.connect(_on_teamwork)
 	rnd.settled.connect(_on_settled)
-	rnd.announce.connect(func(text: String, color: Color) -> void: ui.big(text.trim_prefix("+ "), color, 0.35 if text.begins_with("+") else 1.0, 60 if text.begins_with("+") else 96))
+	rnd.announce.connect(func(text: String, color: Color) -> void:
+		# a plus in front means: small and short. It is only written out before points
+		var small := text.begins_with("+")
+		ui.big(text if not small or text.substr(1).is_valid_int() else text.substr(1).strip_edges(), color, 0.35 if small else 1.0, 60 if small else 96))
 	# the camera only turns back to "forward" where there is a forward
 	cam.auto_align = bool(G.setting("auto_cam")) and rnd.mode == "race"
 	cam.ignore = rnd.kit.unseen()
@@ -863,6 +880,8 @@ func _league_result() -> Dictionary:
 	return League.move(League.worth(League.state().stars, show.qualified_rounds, of, show.reached_final, show.won))
 
 func to_rewards() -> void:
+	if state == "rewards":          # one show is counted once, however often the button is pressed
+		return
 	if show.has("cup") and not show.has("tabled"):
 		to_table()
 		return

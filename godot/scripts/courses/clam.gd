@@ -383,7 +383,7 @@ func _give(cl: Dictionary, c: Contestant, rnd, first := false) -> void:
 	if c == rnd.watch:
 		rnd.jolt("hit", 0.6)
 		if c.is_player:
-			rnd.announce.emit("YOU HAVE A CLAM!", Mats.NAVY)
+			rnd.announce.emit("YOU HAVE A CLAM!", Mats.HOT)
 	elif old == rnd.watch and old and old.is_player:
 		rnd.announce.emit("PASSED!", Mats.MINT)
 

@@ -15,6 +15,7 @@ var wheel_t := 0.0           # how much longer the four moves stay open
 var icons: Array = []
 var enabled := true
 
+var fingers := {}             # every finger on the glass: [where it came down, where it is now]
 var stick_touch := -1
 var stick_base := Vector2.ZERO
 var stick_pos := Vector2.ZERO
@@ -155,8 +156,41 @@ func _press(k: String, down: bool) -> void:
 		grab = down
 	queue_redraw()
 
+func _notification(what: int) -> void:
+	# nobody tells us which fingers are lifted while the game is in the background
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		fingers.clear()
+
+## A thumb that was down before the controls were there (or before a pause) takes the stick over as soon as they are.
+func _take_over() -> void:
+	for i in fingers:
+		if stick_touch < 0 and not btn_touches.has(i) and not cam_touches.has(i) and _stick_zone(fingers[i][0]):
+			stick_touch = i
+			stick_base = fingers[i][0]
+			_steer(fingers[i][1])
+
+func _steer(to: Vector2) -> void:
+	stick_pos = to
+	var d: Vector2 = stick_pos - stick_base
+	if d.length() > radius:
+		# drag the base along so the stick never feels stuck
+		stick_base = stick_pos - d.normalized() * radius
+		d = d.normalized() * radius
+	move = Vector2(d.x, -d.y) / radius
+	queue_redraw()
+
 func _input(event: InputEvent) -> void:
-	if not enabled or not is_visible_in_tree():
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		event = make_input_local(event)
+		if event is InputEventScreenDrag:
+			if fingers.has(event.index):
+				fingers[event.index][1] = event.position
+		elif event.pressed:
+			fingers[event.index] = [event.position, event.position]
+		else:
+			fingers.erase(event.index)
+	# what is tapped in the pause menu is not meant for the racer
+	if not enabled or not is_visible_in_tree() or get_tree().paused:
 		return
 	if event is InputEventScreenTouch:
 		var p: Vector2 = event.position
@@ -183,14 +217,7 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 	elif event is InputEventScreenDrag:
 		if event.index == stick_touch:
-			stick_pos = event.position
-			var d: Vector2 = stick_pos - stick_base
-			if d.length() > radius:
-				# drag the base along so the stick never feels stuck
-				stick_base = stick_pos - d.normalized() * radius
-				d = d.normalized() * radius
-			move = Vector2(d.x, -d.y) / radius
-			queue_redraw()
+			_steer(event.position)
 		elif cam_touches.has(event.index):
 			camera_drag.emit(event.relative)
 			cam_touches[event.index] = event.position
@@ -226,6 +253,7 @@ func _input(event: InputEvent) -> void:
 func sample() -> Vector2:
 	if not enabled:
 		return Vector2.ZERO
+	_take_over()
 	var k := Vector2.ZERO
 	if Input.is_physical_key_pressed(G.key_for("left")) or Input.is_physical_key_pressed(KEY_LEFT):
 		k.x -= 1

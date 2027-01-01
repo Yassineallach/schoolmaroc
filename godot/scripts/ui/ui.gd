@@ -68,8 +68,46 @@ func _ready() -> void:
 	fps_label.add_theme_color_override("font_outline_color", UIKit.INK)
 	fps_label.add_theme_constant_override("outline_size", 6)
 	root.add_child(fps_label)
+	# lies over everything for the blink of an eye after a change of screens, see show_screen()
+	shield = Control.new()
+	shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	shield.visible = false
+	_whole(shield)
+	root.add_child(shield)
 	G.settings_changed.connect(_on_settings)
 	_on_settings()
+	get_viewport().size_changed.connect(_keep_clear)
+	_keep_clear()
+
+var shield: Control
+var shield_no := 0
+var wholes: Array[Control] = []
+var clear_of := Vector4.ZERO         # left, top, right, bottom
+
+## Something that reaches to the very edges of the glass, also where the camera hole of a phone is.
+func _whole(c: Control) -> void:
+	UIKit.full(c)
+	wholes.append(c)
+
+## Buttons and texts stay clear of the camera hole and of rounded corners. `cut` is for tests: the strips to keep clear.
+func _keep_clear(cut = null) -> void:
+	if cut == null:
+		cut = Vector4.ZERO
+		if OS.has_feature("mobile"):
+			var whole := Vector2(DisplayServer.window_get_size())
+			var free := DisplayServer.get_display_safe_area()
+			if whole.x > 0.0 and free.size.x > 0:
+				cut = Vector4(free.position.x, free.position.y, whole.x - free.end.x, whole.y - free.end.y) * (get_viewport().get_visible_rect().size.x / whole.x)
+	clear_of = Vector4(maxf(0.0, cut.x), maxf(0.0, cut.y), maxf(0.0, cut.z), maxf(0.0, cut.w))
+	root.offset_left = clear_of.x
+	root.offset_top = clear_of.y
+	root.offset_right = -clear_of.z
+	root.offset_bottom = -clear_of.w
+	for c in wholes:
+		c.offset_left = -clear_of.x
+		c.offset_top = -clear_of.y
+		c.offset_right = clear_of.z
+		c.offset_bottom = clear_of.w
 
 func _on_settings() -> void:
 	fps_label.visible = bool(G.setting("show_fps"))
@@ -89,6 +127,18 @@ func _fit(f: Callable) -> void:
 # ------------------------------------------------------------------ screen switching
 
 func show_screen(n: String) -> void:
+	# the second half of a double tap must not hit whatever button happens to lie there on the new screen, and whoever is
+	# still hammering on JUMP must not press the button of the results, which comes up in the same corner
+	var wait := 0.0 if n == "" else 0.9 if n == "results" else 0.3 if current != "" and n != current else 0.0
+	if wait > 0.0:
+		shield.visible = true
+		shield_no += 1
+		var mine := shield_no
+		get_tree().create_timer(wait, true, false, true).timeout.connect(func() -> void:
+			if mine == shield_no:
+				shield.visible = false)
+	elif n == "":
+		shield.visible = false
 	for k in screens:
 		screens[k].visible = k == n
 	current = n
@@ -112,7 +162,7 @@ func _screen(dim := true) -> Control:
 	if dim:
 		var bg := ColorRect.new()
 		bg.color = Color(0.16, 0.08, 0.35, 0.55)
-		UIKit.full(bg)
+		_whole(bg)
 		c.add_child(bg)
 	return c
 
@@ -130,7 +180,7 @@ func _build_loading() -> Control:
 	bg.texture = UIKit.gradient_tex(Color("232a86"), Color("6b3df0"))
 	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	UIKit.full(bg)
+	_whole(bg)
 	c.add_child(bg)
 	var v := UIKit.vbox(18)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -363,7 +413,7 @@ func _build_customize() -> Control:
 	var v := UIKit.vbox(10)
 	var top := UIKit.hbox(10)
 	name_edit = LineEdit.new()
-	name_edit.max_length = 14
+	name_edit.max_length = G.NAME_LENGTH
 	name_edit.placeholder_text = "Your name"
 	name_edit.custom_minimum_size = Vector2(300, 56)
 	UIKit.write(name_edit, 26)
@@ -1102,7 +1152,7 @@ func _build_hud() -> void:
 	crew_panel.visible = false
 	hud.add_child(crew_panel)
 	tags = NameTags.new()
-	UIKit.full(tags)
+	_whole(tags)          # its marks belong to places in the picture, not to the panels
 	root.add_child(tags)
 	root.move_child(tags, 0)          # behind the panels and buttons
 	# pause button
@@ -1175,11 +1225,12 @@ func busy_corners() -> Array:
 	if hud.visible and crew_panel.visible:
 		out.append(Rect2(Vector2.ZERO, Vector2(crew_panel.position.x + crew_panel.size.x + 40.0, crew_panel.position.y + crew_panel.size.y + 50.0)))
 	if hud.visible and controls.enabled and controls.show_touch:
-		out.append(Rect2(Vector2(0, hud.size.y - 270.0), Vector2(290, 270)))
-		out.append(Rect2(hud.size - Vector2(360, 380), Vector2(360, 380)))
+		for part in [[Vector2(290, 270), controls.lefty], [Vector2(360, 380), not controls.lefty]]:
+			var big: Vector2 = part[0] * maxf(1.0, controls.scale_k)
+			out.append(Rect2(Vector2(hud.size.x - big.x if part[1] else 0.0, hud.size.y - big.y), big))
 	if spec_bar.visible:
 		out.append(Rect2(Vector2(0, hud.size.y - 150.0), Vector2(hud.size.x, 150)))
-	return out
+	return out.map(func(r: Rect2) -> Rect2: return Rect2(r.position + Vector2(clear_of.x, clear_of.y), r.size))
 
 func show_eliminated(on: bool) -> void:
 	var ec := hud.get_node("Elim")
@@ -1357,6 +1408,9 @@ func school_done() -> void:
 
 func big(text: String, color := UIKit.YELLOW, dur := 1.0, size := 120) -> void:
 	big_label.text = text
+	# blue and purple words would drown in the dark outline and in the water behind them
+	while color.b > color.r and color.get_luminance() < 0.38:
+		color = color.lightened(0.12)
 	big_label.add_theme_color_override("font_color", color)
 	# long lines get smaller, so nothing runs off a narrow screen
 	var wide := UIKit.title_font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x + 44.0
@@ -1459,7 +1513,7 @@ func _build_results() -> Control:
 	UIKit.full(cover)
 	var bg := ColorRect.new()
 	bg.color = Color(0.16, 0.08, 0.35, 0.55)
-	UIKit.full(bg)
+	_whole(bg)
 	cover.add_child(bg)
 	var p := UIKit.panel(Color.WHITE, 30, 5, 26)
 	_fit(func() -> void: p.custom_minimum_size = Vector2(UIKit.pick(1040, 1210), 560))
@@ -1787,19 +1841,6 @@ func podium_verdict() -> void:
 	league.podium_verdict()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if current == "pause":
-			main.resume()
-		elif hud.visible and current == "":
-			main.pause()
-		elif current == "keys":
-			show_screen("settings")
-		elif current == "crew":
-			main.to_menu()
-		elif current == "cabinet" or (current == "standings" and main.state == "menu"):
-			show_screen("league")
-		elif current in ["shows", "practice", "settings", "goals", "league"]:
-			if current == "settings" and settings_return == "pause":
-				show_screen("pause")
-			else:
-				show_screen("menu")
+	var esc: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE
+	if esc or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
+		main._back()

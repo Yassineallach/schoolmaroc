@@ -115,6 +115,7 @@ const LOOSE := {"sw_fin": [150.0, 8.0, 1.2, 0.30, 0.0], "sw_Tent": [70.0, 5.0, 1
 static var _shaders := {}
 static var _mats := {}
 static var _paint := {}
+static var _combs := {}
 static var _parts := {}      # per model file: {scene, mesh, library}
 
 var look: Dictionary
@@ -316,6 +317,37 @@ static func _heart(img: Image, cx: float, cy: float, s: float, c: Color) -> void
 		var w := s * (0.95 - i * 0.16)
 		img.fill_rect(Rect2i(int(cx - w), int(cy + i * s * 0.14), int(w * 2), int(ceil(s * 0.15))), c)
 
+## Where the honeycomb has its colour, and how much of it. Worked out once: a racer who wears it must not hold up the show.
+static func _hex(W: int, h: int) -> PackedVector3Array:
+	var key := Vector2i(W, h)
+	if _combs.has(key):
+		return _combs[key]
+	var out := PackedVector3Array()
+	var wide := W / 14.0
+	var tall := wide * 0.866
+	for y in h:
+		for x in W:
+			# the nearest of the middles in the rows around
+			var best := 99.0
+			var next := 99.0
+			var who := Vector2i.ZERO
+			var r0 := floori(y / tall)
+			for r in range(r0 - 1, r0 + 3):
+				var q := roundf(x / wide - 0.5 * posmod(r, 2))
+				for k in [-1, 0, 1]:
+					var d := Vector2((q + k + 0.5 * posmod(r, 2)) * wide - x, r * tall - y).length()
+					if d < best:
+						next = best
+						best = d
+						who = Vector2i(posmod(int(q) + k, 14), r)
+					elif d < next:
+						next = d
+			var much := maxf(0.85 if (who.x * 5 + who.y * 3) % 7 == 0 else 0.0, 1.0 - smoothstep(1.6, 3.0, next - best))
+			if much > 0.004:
+				out.append(Vector3(x, y, much))
+	_combs[key] = out
+	return out
+
 static func _pattern(img: Image, kind: String, col: Color, y0: int, h: int) -> void:
 	var W := img.get_width()
 	match kind:
@@ -436,27 +468,8 @@ static func _pattern(img: Image, kind: String, col: Color, y0: int, h: int) -> v
 						img.fill_rect(Rect2i(int(c + s * (wide + 6) - 1), y0 + y, 3, 1), col)
 		"hex":
 			var base := img.get_pixel(0, y0)
-			var wide := W / 14.0
-			var tall := wide * 0.866
-			for y in range(y0, y0 + h):
-				for x in W:
-					# the nearest of the middles in two rows
-					var best := 99.0
-					var next := 99.0
-					var who := Vector2i.ZERO
-					var r0 := floori((y - y0) / tall)
-					for r in range(r0 - 1, r0 + 3):
-						var q := roundf(x / wide - 0.5 * posmod(r, 2))
-						for k in [-1, 0, 1]:
-							var d := Vector2((q + k + 0.5 * posmod(r, 2)) * wide - x, r * tall - (y - y0)).length()
-							if d < best:
-								next = best
-								best = d
-								who = Vector2i(posmod(int(q) + k, 14), r)
-							elif d < next:
-								next = d
-					var fill := 0.85 if (who.x * 5 + who.y * 3) % 7 == 0 else 0.0
-					img.set_pixel(x, y, base.lerp(col, maxf(fill, 1.0 - smoothstep(1.6, 3.0, next - best))))
+			for p: Vector3 in _hex(W, h):
+				img.set_pixel(int(p.x), y0 + int(p.y), base.lerp(col, p.z))
 		"bolts":
 			var shape := PackedVector2Array([Vector2(1, -18), Vector2(-9, 3), Vector2(-1, 3), Vector2(-6, 19), Vector2(10, -4), Vector2(2, -4), Vector2(9, -18)])
 			for row in ceili(h / 40.0):
@@ -521,6 +534,20 @@ static func paint_texture(lk: Dictionary) -> ImageTexture:
 			_pattern(img, lk.pattern, G.color(lk.pattern_color), 0, TH - 10)
 	_paint[key] = ImageTexture.create_from_image(img)
 	return _paint[key]
+
+## Throws away the paint and the materials that nobody wears any more. Without this every opponent of every show would
+## stay in memory until the phone has none left.
+static func tidy() -> void:
+	for store: Dictionary in [_mats, _paint]:
+		# let go of everything and see what is still held by somebody
+		var worn := {}
+		for k in store:
+			worn[k] = weakref(store[k])
+		store.clear()
+		for k in worn:
+			var still = worn[k].get_ref()
+			if still:
+				store[k] = still
 
 func _paint_material() -> ShaderMaterial:
 	var lk := look

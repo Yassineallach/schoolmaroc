@@ -108,7 +108,9 @@ func menu_button() -> Button:
 		var left := League.SHOWS - League.shows_done()
 		var told: bool = not League.state().last.get("seen", true)
 		note.visible = told or (League.open() and left > 0)
-		note.get_child(0).text = "CUP RESULT" if told else "CUP OPEN")
+		note.get_child(0).text = "CUP RESULT" if told else "CUP OPEN"
+		# with large text the word moves over, out from under the ribbon
+		b.text = "LEAGUE" + ("\u00a0".repeat(7) if note.visible and UIKit.large else ""))
 	return b
 
 # ------------------------------------------------------------------ the league

@@ -5,8 +5,9 @@ config_version=5
 
 config/name="Wobble Rush"
 config/description="Offline party knockout game: 32 Wobblers, races, survivals and a final."
-config/version="1.0.0"
+config/version="4.1.1"
 run/main_scene="res://scenes/main.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/icon/icon_512.png"
 boot_splash/bg_color=Color(1, 0.7, 0.85, 1)

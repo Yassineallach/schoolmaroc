@@ -156,10 +156,16 @@ func unseen() -> Array[RID]:
 			out.append(n.get_rid())
 	return out
 
+var masts: Array[MeshInstance3D] = []
+
 ## Frames and arches that would stand right in front of the camera drop out of the picture; their shadow stays.
 func clear_view(eye: Vector3, racer: Vector3) -> void:
 	if not root.is_inside_tree():
 		return
+	for m in masts:
+		# a thin mast is a fat dark bar when it stands right before the lens
+		var off := Vector2(m.global_position.x - eye.x, m.global_position.z - eye.z).length()
+		m.visible = off > (7.0 if m.visible else 7.6)
 	for m: MeshInstance3D in overhead:
 		# a bow is judged link by link: the box around all of it would be mostly air
 		var links: Array = m.get_meta("links", [m.get_aabb()])
@@ -759,6 +765,7 @@ func mast(p: Vector3, color := Mats.BLUE) -> void:
 	m.scale = Vector3(1.15, 1.0, 1.15)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	soft(m)
+	masts.append(m)
 	_post(p - Vector3(0, deep / 2.0, 0), 0.24, deep)
 
 ## A wire with small lamps between two poles.

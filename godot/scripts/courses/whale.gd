@@ -226,7 +226,7 @@ func update(t: float, dt: float, rnd) -> void:
 		var what: String = WORDS[act] if act != "" else "HOLD ON..."
 		if act == "dive" and play >= LAST_ROCK:
 			what = NO_ROCKS
-		hud_text = "%s   ·   ALIVE  %d" % [what, rnd.alive_count()]
+		hud_text = "%s   ·   ALIVE  %d" % [what, rnd.still_in()]
 
 func _go(rnd) -> void:
 	phase_ = "go"

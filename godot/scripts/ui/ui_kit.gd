@@ -181,7 +181,8 @@ static func button(text: String, cb: Callable, color := YELLOW, size := 28, min_
 			b.add_theme_color_override(k, fc)
 	b.pressed.connect(func() -> void:
 		Sfx.play("click", null, 0.7, 0.05)
-		cb.call())
+		if cb.is_valid():
+			cb.call())
 	b.button_down.connect(func() -> void:
 		b.pivot_offset = b.size / 2
 		b.scale = Vector2(0.97, 0.95))

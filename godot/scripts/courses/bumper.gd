@@ -74,6 +74,10 @@ func _lamps() -> void:
 	lamp_on = Mats.mat(Mats.YELLOW, 0.3, 0.0, Mats.YELLOW, 0.9)
 	lamp_off = Mats.mat(Color("fff4dc"), 0.4)
 
+func _light(cap: MeshInstance3D, on: bool) -> void:
+	for i in cap.mesh.get_surface_count():
+		cap.set_surface_override_material(i, lamp_on if on else lamp_off)
+
 ## Rolls of padding along a round edge, with gaps to push somebody through.
 func _padding(k: Kit, r: float, gaps: int, open: float) -> void:
 	var parts := []
@@ -275,7 +279,7 @@ func _bumper_look(k: Kit, i: int, r: float, g: Node3D) -> Dictionary:
 	k.toy("bumper", Vector3.ZERO, col, n).scale = size
 	var cap := k.toy("bumper_lamp", Vector3(0, 1.71 * size.y, 0), Color.WHITE, n)
 	cap.scale = size
-	cap.material_override = lamp_off
+	_light(cap, false)
 	var parts := [[Mats.tube(1.53, 1.2, 0.5, 28), Transform3D(Basis(), Vector3(0, 0.25, 0))], [Mats.tube(1.08, 1.08, 0.9, 24), Transform3D(Basis(), Vector3(0, 0.7, 0))],
 		[Mats.ball(1.5, 26), Transform3D(Basis.from_scale(Vector3(1.02, 0.42, 1.02)), Vector3(0, 1.2, 0))], [Mats.ball(0.87, 20), Transform3D(Basis.from_scale(Vector3(1, 0.42, 1)), Vector3(0, 1.71, 0))]]
 	return {"col": col, "cap": cap, "parts": parts, "size": size}
@@ -326,7 +330,7 @@ func update(t: float, dt: float, rnd) -> void:
 			lit = randi() % pads.size()
 		lit_t = 5.0
 		for i in pads.size():
-			pads[i].cap.material_override = lamp_on if i == lit else lamp_off
+			_light(pads[i].cap, i == lit)
 	for p in pads:
 		if p.has("motion"):
 			var at: Transform3D = p.motion.call(t + dt)

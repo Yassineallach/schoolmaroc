@@ -2,6 +2,7 @@ extends Node
 ## Global state: save data, settings, progression, cosmetics catalogue, bot personas, show planning.
 
 const SAVE_PATH := "user://save.json"
+const NAME_LENGTH := 14
 
 const COLORS := {
 	"pink": Color("ff6fae"), "hotpink": Color("ff3d8b"), "red": Color("ff4d5e"), "orange": Color("fa7903"),
@@ -140,11 +141,13 @@ func load_save() -> void:
 		if parsed.has(k) and typeof(parsed[k]) == TYPE_DICTIONARY:
 			for kk in parsed[k]:
 				var v = parsed[k][kk]
+				if not _same_kind(v, data[k].get(kk)):
+					continue          # damaged: the usual value stays
 				# JSON has no int type: restore whole numbers where the default is an int
 				if typeof(v) == TYPE_FLOAT and typeof(data[k].get(kk)) == TYPE_INT:
 					v = int(v)
 				data[k][kk] = v
-	if not parsed.get("look", {}).has("skin"):
+	if typeof(parsed.get("look")) != TYPE_DICTIONARY or not parsed.look.has("skin"):
 		data.look = DEFAULT_LOOK.duplicate()     # save from before the mascot was playable
 	if typeof(parsed.get("fresh")) == TYPE_ARRAY:
 		data.fresh = parsed.fresh.map(func(x): return str(x))
@@ -152,11 +155,38 @@ func load_save() -> void:
 		for it in SKINS + HATS + ACCESSORIES + PATTERNS:
 			if (it.id in SPORTS or it.id in SPORTS_LINE) and is_unlocked(it) and not data.fresh.has(it.id):
 				data.fresh.append(it.id)
-	if parsed.has("name"):
-		data.name = str(parsed.name)
-	data.progress.level = int(data.progress.level)
-	data.progress.wins = int(data.progress.wins)
-	data.progress.xp = int(data.progress.xp)
+	if typeof(parsed.get("name")) == TYPE_STRING and parsed.name.strip_edges() != "":
+		data.name = parsed.name.left(NAME_LENGTH)
+	_mend()
+
+static func _same_kind(v, usual) -> bool:
+	var numbers := [TYPE_INT, TYPE_FLOAT]
+	return usual == null or typeof(v) == typeof(usual) or (typeof(v) in numbers and typeof(usual) in numbers)
+
+## Nothing in a save may point to something that is not there, be it damaged or from a newer version of the game.
+func _mend() -> void:
+	var p: Dictionary = data.progress
+	for k in ["xp", "level", "wins", "shows", "rounds_qualified"]:
+		p[k] = clampi(int(p[k]), 1 if k == "level" else 0, 1_000_000)
+	p.xp = mini(p.xp, xp_for_level(p.level) - 1)
+	var known := {"skin": SKINS, "hat": HATS, "accessory": ACCESSORIES, "pattern": PATTERNS, "lower_pattern": PATTERNS, "emote1": EMOTES, "emote2": EMOTES, "emote3": EMOTES, "emote4": EMOTES, "cheer": EMOTES}
+	for k in DEFAULT_LOOK:
+		var ok: bool = COLORS.has(data.look[k]) if not known.has(k) else known[k].any(func(it): return it.id == data.look[k])
+		if not ok:
+			data.look[k] = DEFAULT_LOOK[k]
+	for id in data.layouts.keys():
+		if typeof(data.layouts[id]) != TYPE_ARRAY or not data.layouts[id].all(func(x): return typeof(x) in [TYPE_INT, TYPE_FLOAT]):
+			data.layouts.erase(id)
+	for g in data.goals.keys():
+		if g in ["day", "week"] and not _same_kind(data.goals[g], 0):
+			data.goals.erase(g)
+	var s: Dictionary = data.settings
+	if not s.quality in ["auto", "low", "medium", "high"]:
+		s.quality = "auto"
+	for a in s.keys.keys():
+		if not _same_kind(s.keys[a], 0):
+			s.keys.erase(a)
+	data.fresh = data.fresh.filter(func(id): return all_items().any(func(it): return it.id == id))
 
 func _read(path: String):
 	if not FileAccess.file_exists(path):

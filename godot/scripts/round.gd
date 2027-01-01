@@ -498,6 +498,14 @@ func alive_count() -> int:
 			n += 1
 	return n
 
+## For the picture: whoever has made it at the end is still standing, although the round has no more work with them.
+func still_in() -> int:
+	var n := 0
+	for c in contestants:
+		if c.status != "eliminated":
+			n += 1
+	return n
+
 func qualify(c: Contestant) -> void:
 	if c.status != "active":
 		return
@@ -626,7 +634,7 @@ func through_text() -> String:
 	return "%s THROUGH  %d / %d" % [crews[0].kind().to_upper(), crews.filter(func(q): return q.through).size(), crews_on]
 
 func alive_text() -> String:
-	return ("ALIVE  %d   ·   NEED  %d" if crews.is_empty() else "ALIVE  %d   ·   ENDS AT  %d") % [alive_count(), target]
+	return ("ALIVE  %d   ·   NEED  %d" if crews.is_empty() else "ALIVE  %d   ·   ENDS AT  %d") % [still_in(), target]
 
 ## Status for the HUD.
 func hud_status() -> Dictionary:
@@ -636,4 +644,4 @@ func hud_status() -> Dictionary:
 		return {"kind": "points", "qualified": qualified.size(), "target": target, "score": watch.score if watch else 0, "goal": course.points_goal, "time_left": maxf(0.0, course.duration - play_time)}
 	if mode == "team":
 		return {"kind": "team", "counts": course.counts, "mine": watch.team if watch else 0, "time_left": maxf(0.0, course.duration - play_time)}
-	return {"kind": "survival", "alive": alive_count(), "target": target, "time_left": maxf(0.0, course.duration - play_time)}
+	return {"kind": "survival", "alive": still_in(), "target": target, "time_left": maxf(0.0, course.duration - play_time)}

@@ -273,6 +273,9 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 		buried = swallowed_t > 0.06 or _in_solid(eye, Kit.L_WORLD)
 	if behind_t > 0.3 or behind_t == 0.0 or buried:         # until then the racer shows as a shape
 		lift = move_toward(lift, up, dt * (7.0 if buried else 2.8 if up > lift else 0.7))
+		# closer than that the racer no longer fits in; only go there if the camera would be inside a wall otherwise
+		if want < 0.3 and not _in_solid(head.lerp(_place(lift), 0.3), Kit.L_WORLD | Kit.L_OBST):
+			want = 0.3
 		reach = move_toward(reach, clampf(want, 0.12, 1.0), dt * (14.0 if buried else 3.5 if want < reach else 0.9))
 	if reach < 1.0:
 		pos = head.lerp(pos, reach)
@@ -290,7 +293,8 @@ func follow(dt: float, target: Vector3, instant := false, moving := false, vel :
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - dt * 1.7)
 	global_position = pos + Vector3(0, dip, 0)
-	look_at(smooth + ahead + Vector3(0, 1.4 + dip * 0.6 + clampf(real_y - target.y, -7.0, 0.0) * 0.7, 0))
+	# from close by it looks at the racer, not over their head
+	look_at(smooth + ahead + Vector3(0, lerpf(0.6, 1.4, smoothstep(0.1, 0.5, reach)) + dip * 0.6 + clampf(real_y - target.y, -7.0, 0.0) * 0.7, 0))
 	if shake_amt > 0.0:
 		# smooth noise, squared: small knocks stay small, big ones really rattle
 		var s := shake_amt * shake_amt
