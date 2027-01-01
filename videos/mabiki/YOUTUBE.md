@@ -44,3 +44,4 @@ Les 10 dernières secondes, de 10:57 à la fin (11:07) : élément « S'abonner 
 ## Mise en ligne
 Privée, programmée pour le samedi 2 janvier 2027 à 20 h (Paris) = 19:00 UTC.
 Miniature : Mabiki_miniature.jpg.
+En ligne le 1er janvier 2027 : https://youtu.be/2HTM3-_ce1U (privée, programmée).
