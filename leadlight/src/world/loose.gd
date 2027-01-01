@@ -3,14 +3,14 @@ extends SkeletonModifier3D
 ## Hair, scarf, coat and pouch on springs. They keep the shape of the clip and add what the clip cannot
 ## know: how he starts, stops, turns, falls and lands, and the wind. The coat lies on his legs.
 
-# Start of the name: swings a second, how fast they die down, share of the push, widest angle, wind.
+# Start of the name: swings a second, how fast they die down, share of the push, widest angle, wind, share of the lift.
 const KINDS := {
-	"cape": [1.6, 0.13, 0.85, 1.15, 1.0],
-	"skirt": [2.3, 0.3, 0.42, 0.5, 0.3],
-	"tail": [2.1, 0.28, 0.46, 0.6, 0.4],
-	"pouch": [2.4, 0.16, 0.4, 0.5, 0.0],
-	"hair_ahoge": [2.8, 0.1, 0.7, 0.9, 0.6],
-	"hair": [2.7, 0.16, 0.6, 0.55, 0.4],
+	"cape": [1.6, 0.13, 0.85, 1.15, 1.0, 1.0],
+	"skirt": [2.3, 0.3, 0.42, 0.5, 0.3, 1.0],
+	"tail": [2.1, 0.28, 0.46, 0.6, 0.4, 1.0],
+	"pouch": [2.4, 0.16, 0.4, 0.5, 0.0, 1.0],
+	"hair_ahoge": [2.8, 0.1, 0.7, 0.9, 0.6, 0.2],
+	"hair": [2.7, 0.16, 0.6, 0.55, 0.4, 0.08],
 }
 const TIP := 0.075  # length of a bone that ends a chain
 const WIND := Vector3(5.0, 0.6, 1.6)
@@ -208,6 +208,8 @@ func _swing(l: Link, world: Transform3D, bob: Vector3, gust: float, dt: float) -
 
 ## What the length of the chain and its stiffness leave of a swing, on the figure.
 func _held(l: Link, off: Vector3, hold: Basis) -> Vector3:
+	# All of the hair lifted at once would stand off like a hat.
+	off.y = minf(off.y, off.y * l.kind[5])
 	# Cloth that is lifted opens away from the body.
 	off += hold * l.walls[0] * maxf(off.y, 0.0) * 0.7
 	var most: float = l.far * l.kind[3]
