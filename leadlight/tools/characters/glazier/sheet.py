@@ -67,7 +67,7 @@ CORNERS = {
 }
 OUTLINES = {"f": FRONT, "s": SIDE, "m": SIDE, "b": BACK}
 PLAIN = ("Head",)  # it stands where the sheet has it
-PAPERS = ("Cape_Lining", "Skin", "Skin_Shade", "Ear", "Tunic", "Weave", "Slit", "Collar", "Hood", "Mantle", "Cape", "Linen", "Cuff", "Trousers", "Belt", "Leather", "Boot", "Boot_Cuff", "Gold")
+PAPERS = ("Cape_Lining", "Skin", "Skin_Shade", "Tunic", "Weave", "Slit", "Collar", "Hood", "Mantle", "Cape", "Linen", "Cuff", "Trousers", "Belt", "Leather", "Boot", "Boot_Cuff", "Gold")
 
 
 def warm(c):

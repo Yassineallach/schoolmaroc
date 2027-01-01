@@ -80,6 +80,12 @@ def facets(x, step=None, seed=0, own=0.75):
     return folds(x, tones(x, x["tone"] * own))
 
 
+def ear(x):
+    """Skin that the light shines through: each facet has one tone by how it faces the sky."""
+    c = tones(x, 1.3 * (x["nor"] @ [0, -0.35, 0.9]) + 0.1 + 0.15 * x["tone"])
+    return blend(c, x["line"], ink(x["fold"], 0.5, x["px"]) * 0.25)
+
+
 def hair(x):
     """Pale paper: each facet has a tone by how it faces the light, goes darker to its root, and has bright folds and a fine grain."""
     n = np.round(x["st"][:, 0] / 200)
@@ -296,6 +302,6 @@ def sole(x):
 PAINT = {
     "Hair": hair, "Hair_Under": hair_under, "Skin": skin, "Skin_Shade": skin, "Tunic": tunic, "Slit": slit, "Weave": weave, "Hood": hood, "Mantle": mantle, "Cape": cape, "Cuff": cuff, "Belt": belt, "Leather": leather, "Sole": sole,
     "Collar": lambda x: facets(x, 15, 2), "Trousers": lambda x: facets(x, 27, 6), "Boot": lambda x: facets(x, 17, 8), "Boot_Cuff": lambda x: facets(x, 16, 12), "Cape_Lining": cape,
-    "Tunic_Lining": lambda x: facets(x), "Linen": lambda x: facets(x, own=0.45), "Ear": lambda x: facets(x, own=0.5), "Ear_Deep": lambda x: facets(x, own=0.5),
+    "Tunic_Lining": lambda x: facets(x), "Linen": lambda x: facets(x, own=0.45), "Ear": ear, "Ear_Deep": ear,
     "Ink": lambda x: np.broadcast_to(x["base"], (len(x["face"]), 3)), "Lip": lambda x: np.broadcast_to(x["base"], (len(x["face"]), 3)),
 }

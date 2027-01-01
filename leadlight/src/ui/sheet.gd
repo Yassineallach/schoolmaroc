@@ -14,6 +14,7 @@ var at_once := false  # no unrolling, for a sheet that is built again
 var _dim: ColorRect
 var _window: Control  # shows as much of the paper as has unrolled
 var _roll: Control
+var _keys := 0  # height of the phone's keyboard
 var _closing := false
 var _open := 1.0:
 	set(v):
@@ -90,6 +91,8 @@ func scrolled() -> int:
 
 
 func _enter() -> void:
+	if _closing:
+		return
 	_fit()
 	Reader.enter(self)
 	for b in find_children("*", "Button", true, false):
@@ -176,5 +179,7 @@ func close() -> void:
 
 
 func _process(_dt: float) -> void:
-	if OS.has_feature("mobile") and DisplayServer.virtual_keyboard_get_height() > 0:
+	var keys := DisplayServer.virtual_keyboard_get_height() if OS.has_feature("mobile") else 0
+	if keys > 0 or keys != _keys:
+		_keys = keys
 		_fit()

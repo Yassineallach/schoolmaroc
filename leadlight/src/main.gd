@@ -400,14 +400,15 @@ func _open_puzzle(p: Pane, title: String, place: String, custom: bool, kept: Boa
 	if dived:
 		_coming = null
 	s.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
-	_cover(s, dived)
+	var followed := dived and world.dives_to(p.id)  # a second tap can come before the camera starts
+	_cover(s, followed)
 	s.solved.connect(func(id: String) -> void:
 		if not custom:
 			_won.append(id)
 			Ads.round_done())
 	s.next_wanted.connect(func(id: String) -> void: _past_results(open_pane.bind(id)))
 	s.left.connect(func() -> void: _leave_page())
-	s.enter(kept == null, dived)
+	s.enter(kept == null, followed)
 	if kept == null:
 		var rules := p.active_types().map(func(t: String) -> String: return RuleBook.describe(t, p.rule(t)))
 		Reader.enter(s, Words.sentences([title, Levels.pane_text(p.id) if not custom else Words.fill("Number {number}", {"number": p.number()})] + rules))
@@ -525,7 +526,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_ESCAPE and (_page or _ending or not get_tree().get_nodes_in_group("sheets").is_empty()):
 		_go_back()
-	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and world.active:
+	elif event.keycode in [KEY_ENTER, KEY_KP_ENTER] and world.active and get_tree().get_nodes_in_group("sheets").is_empty():
 		var id := world.nearest_altar()
 		if id:
 			_dive_to(id)

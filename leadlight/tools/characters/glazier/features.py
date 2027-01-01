@@ -52,15 +52,17 @@ def neck(m):
 
 
 def ears():
-    """A round fold that stands off to the back, with a dark hollow."""
+    """A leaf that is widest high up and runs down to the cheek, with a folded wedge that opens to the front."""
     m = Paper()
-    rim = [(63, 18, 455), (78, 29, 461), (90, 41, 458), (98, 47, 440), (92, 46, 429), (82, 41, 421), (71, 33, 416), (61, 18, 413)]
-    hollow = [(74, 24, 446), (89, 39, 441), (79, 32, 427)]
-    p = rim + hollow + [(64, 48, 437), (72, 36, 437)]
-    bands = [(0, 8, 7), (0, 1, 8), (1, 9, 8), (1, 2, 9), (2, 3, 9), (3, 4, 9), (4, 10, 9), (4, 5, 10), (5, 6, 10), (6, 7, 10), (7, 8, 10)]
-    deep = [(8, 9, 12), (9, 10, 12), (10, 8, 12)]
-    behind = [(k, (k + 1) % 8, 11) for k in range(8)]
-    m.solid(p, [t[::-1] for t in bands + deep] + behind, [0] * 11 + [1] * 3 + [0] * 8)
+    foot, out, front = np.array([66.0, 12.0]), np.array([24.5, 21.0]), unit(np.array([21.0, -24.5]))
+    at = lambda u, down, off: [*(foot + out * u + front * off), 453 - 41 * down]
+    rim = [(-0.10, 0.02, 0), (0.48, 0.0, 0), (0.80, 0.13, 1), (1.04, 0.36, 5), (0.84, 0.61, 2), (0.50, 0.81, 1), (0.14, 0.95, 0), (-0.30, 0.91, 0)]
+    wedge = [(0.76, 0.36, 1), (0.66, 0.64, -1), (0.08, 0.66, -1), (-0.06, 0.24, -1)]
+    p = [at(*q) for q in rim + wedge + [(0.22, 0.45, -6), (0.45, 0.48, -12)]]
+    skin = [(0, 1, 11), (1, 8, 11), (1, 2, 8), (2, 3, 8), (3, 4, 8), (4, 9, 8), (4, 5, 9), (5, 10, 9), (5, 6, 10), (6, 7, 10), (7, 11, 10), (7, 0, 11)]
+    deep = [(8, 9, 10), (8, 10, 12), (10, 11, 12), (11, 8, 12)]
+    behind = [(k, (k + 1) % 8, 13) for k in range(8)]
+    m.solid(p, [t[::-1] for t in skin + deep] + behind, [0] * 12 + [1] * 4 + [0] * 8)
     return m.both()
 
 

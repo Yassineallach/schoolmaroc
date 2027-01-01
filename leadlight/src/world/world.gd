@@ -654,6 +654,10 @@ func _close_up() -> Transform3D:
 	return Transform3D(up, altar_glass(_dive_id).origin + up * Vector3(-off.x, off.y, unit * page.y / 2 / tan(deg_to_rad(_camera.fov / 2))))
 
 
+func dives_to(id: String) -> bool:
+	return _dive_id == id
+
+
 ## Where the pane of the dive shows now: its middle, and the size of a cell.
 func pane_spot() -> Array:
 	var at := altar_glass(_dive_id).origin
@@ -886,10 +890,11 @@ func _keep_pace(dt: float) -> void:
 
 func _steer(dt: float) -> void:
 	var push := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if get_viewport().gui_get_focus_owner() is Button:
+	var halt := get_tree().get_node_count_in_group("sheets") > 0  # no pane may open under a sheet
+	if halt or get_viewport().gui_get_focus_owner() is Button:
 		push = Vector2.ZERO
 	var before := me
-	var going := push.length() > 0.2 or not _path.is_empty()
+	var going := not halt and (push.length() > 0.2 or not _path.is_empty())
 	# Two or three frames to get going, and shorter steps on the last bit of the way.
 	var close := me.distance_to(_path[-1]) if _path.size() == 1 else INF
 	_pace = move_toward(_pace, clampf(close * 1.4 + 0.3, 0.3, 1.0) if going else 0.0, dt * 7)
@@ -912,7 +917,7 @@ func _steer(dt: float) -> void:
 			else:
 				me = me.move_toward(_path[0], left)
 				left = 0
-		if _path.is_empty() and _goal != "" and me.distance_to(atlas.altar(_goal)) < 2.2:
+		if not halt and _path.is_empty() and _goal != "" and me.distance_to(atlas.altar(_goal)) < 2.2:
 			var id := _goal
 			_goal = ""
 			_turn_to(atlas.altar(id) - me)

@@ -64,6 +64,8 @@ func _show(i: int) -> void:
 		var b := Kit.wrapped(Kit.button("Next window", "stone"))
 		b.pressed.connect(func() -> void: _show((island + 1) % open))
 		_words.add_child(b)
+	var ids := Levels.visible_ids(i)
+	_wall.material.set_shader_parameter("glow", 1.4 * Levels.solved_count(ids) / ids.size())
 	_pool.queue_redraw()
 	Motion.deal(self, _words.get_children())
 
@@ -79,8 +81,6 @@ func _fit() -> void:
 	var m: ShaderMaterial = _wall.material
 	m.set_shader_parameter("extent", size)
 	m.set_shader_parameter("light_at", _art.get_global_rect().get_center())
-	var ids := Levels.visible_ids(island)
-	m.set_shader_parameter("glow", 1.4 * Levels.solved_count(ids) / ids.size())
 	_pool.queue_redraw()
 
 

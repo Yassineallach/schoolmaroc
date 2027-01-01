@@ -37,7 +37,7 @@ func _draw() -> void:
 	var spots: Array[Dictionary] = world.altars_in_view()
 	spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.far > b.far)
 	for s in spots:
-		if Save.is_solved(s.id) or s.id == _near:
+		if Save.is_solved(s.id) or s.id == _near or not get_rect().grow(80).has_point(s.at):
 			continue
 		Badge.paint(self, s.at, clampf(Kit.fs(24) * 21.0 / s.far, 13, 60), Levels.panes[s.id].difficulty)
 	for s in spots:

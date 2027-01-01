@@ -20,6 +20,7 @@ const VERDICT := {
 
 var data := {}
 var _pane: Pane
+var _changed := false  # a started board fits only the pane as it was
 var _state: BoardState
 var _name: LineEdit
 var _shelf: VBoxContainer
@@ -231,6 +232,7 @@ static func _fits_outline(c: Dictionary, p: Pane) -> bool:
 
 
 func _edited() -> void:
+	_changed = true
 	data["verified"] = false
 	_cancel_test()
 
@@ -459,7 +461,8 @@ func _store_solution() -> void:
 func save_now() -> void:
 	_cancel_test()
 	_store_solution()
-	Save.boards.erase(data.id)
+	if _changed:
+		Save.boards.erase(data.id)
 	Save.put_custom(data.duplicate(true))
 
 

@@ -2,7 +2,7 @@ extends Node
 ## Progress, settings and home-made panes, kept in one JSON file.
 ##
 ## The file is written to a temporary name and renamed, so closing the app
-## halfway through a write cannot lose earlier progress.
+## halfway through a write cannot lose earlier progress. The file as it was at the last start stays as a spare.
 
 signal settings_changed
 signal look_changed  # text size, hand, contrast, glass or language: every screen has to be built again
@@ -55,8 +55,11 @@ func _ready() -> void:
 
 func load_file() -> void:
 	var data := _read(path)
-	if data.is_empty():
-		data = _read(path + ".tmp")
+	if not data.is_empty():
+		DirAccess.copy_absolute(path, path + ".old")
+	for spare: String in [".tmp", ".old"]:
+		if data.is_empty():
+			data = _read(path + spare)
 	_take(data)
 	settings = DEFAULTS.duplicate()
 	var kept := _dict(data, "settings")
@@ -171,8 +174,14 @@ func write() -> void:
 		return
 	var all := _progress()
 	all["settings"] = settings
-	file.store_string(JSON.stringify(all))
+	var text := JSON.stringify(all).to_utf8_buffer()
+	file.store_buffer(text)
 	file.close()
+	# On a full phone the text is cut short without an error.
+	if FileAccess.get_size(path + ".tmp") != text.size():
+		push_warning("Could not save progress: the phone is full")
+		DirAccess.remove_absolute(path + ".tmp")
+		return
 	DirAccess.rename_absolute(path + ".tmp", path)
 
 

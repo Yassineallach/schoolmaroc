@@ -220,7 +220,7 @@ class Skin:
         drawn = out.copy()
         done = sheet.project(self, out)
         # Only the face keeps the soft paint of the sheet. Cloth is drawn, so its folds stay sharp.
-        cloth = on & ~np.isin(mats, ("Skin", "Skin_Shade", "Ear"))[np.maximum(self.face, 0)]
+        cloth = on & ~np.isin(mats, ("Skin", "Skin_Shade"))[np.maximum(self.face, 0)]
         out[cloth], done = drawn[cloth], done & ~cloth
         if shade is not None:
             # Creases go darker and warmer, never black.

@@ -60,8 +60,12 @@ func _run() -> void:
 	await still()
 	await story()
 	await tracks()
+	await sheets_hold()
+	await own_panes()
 	await data()
-	DirAccess.remove_absolute(Save.path)
+	spare()
+	for ending in ["", ".old"]:
+		DirAccess.remove_absolute(Save.path + ending)
 	print("play: %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed else 0)
 
@@ -875,3 +879,84 @@ func data() -> void:
 	Save.load_file()
 	check(Save.settings.errors == "off", "the old mistakes switch carries over")
 	check(Save.settings.text_size == 1.0 and Save.settings.quality == "best", "settings out of range are ignored")
+
+
+## The hero stops while a sheet is open, so no pane can open below it.
+func sheets_hold() -> void:
+	var main := _main()
+	while main._page:
+		main._leave_page()
+		await _frames()
+	if main._title:
+		main._begin()
+		await _frames(8)
+	var w: World = main.world
+	w.visit(0)
+	await _frames()
+	w.go_to("1-2")
+	await _secs(0.2)
+	check(not w._path.is_empty(), "the hero is on the way")
+	var s := SettingsSheet.open(main)
+	await _secs(2.5)
+	check(main._page == null, "no pane opens under a sheet")
+	s.close()
+	for _i in 60:
+		await _secs(0.1)
+		if main._page:
+			break
+	check(main._page is PuzzleScreen, "with the sheet gone the hero goes on to the pane")
+	main._leave_page()
+	await _frames(6)
+	Save.settings.reduced_motion = false
+	w._dive_id = ""
+	main._dive_to("1-3")
+	check(main._diving == "1-3" and not w.dives_to("1-3"), "the camera waits for the page")
+	main.open_pane("1-3")  # what a touch does on the way down
+	await _secs(0.6)
+	check(_puzzle() != null and _puzzle().pane.id == "1-3" and _puzzle().modulate.a == 1.0, "a second tap opens the pane at once")
+	Save.settings.reduced_motion = true
+	main._leave_page()
+	await _frames(6)
+
+
+func own_panes() -> void:
+	var d := Levels.pane("1-2").to_dict()
+	d["id"] = "my-look"
+	d["verified"] = true
+	Save.put_custom(d)
+	Save.boards["my-look"] = {"cuts": "1"}
+	_main()._open_workshop()
+	_main()._open_editor(Save.custom[-1])
+	await _frames()
+	_main()._leave_page()
+	check(Save.boards.has("my-look"), "a look in the editor keeps the started pane")
+	_main()._open_editor(Save.custom[-1])
+	await _frames()
+	(_main()._page as Editor)._set_rule("boxy", true)
+	_main()._leave_page()
+	check(not Save.boards.has("my-look"), "a change starts it again")
+	Save.remove_custom("my-look")
+	_main()._leave_page()
+	await _frames()
+	var v := WindowView.new(0)
+	add_child(v)
+	for id in Levels.visible_ids(0):
+		Save.solved[id] = true
+	for id in Levels.visible_ids(1):
+		Save.solved.erase(id)
+	v._show(0)
+	var lit: float = v._wall.material.get_shader_parameter("glow")
+	v._show(1)
+	check(lit > 1.3 and v._wall.material.get_shader_parameter("glow") == 0.0, "each window gives its own light")
+	v.queue_free()
+
+
+func spare() -> void:
+	Save.solved["1-1"] = true
+	Save.write()
+	Save.load_file()
+	var file := FileAccess.open(Save.path, FileAccess.WRITE)
+	file.store_string("{\"solved\": {\"1-")
+	file.close()
+	Save.load_file()
+	check(Save.is_solved("1-1"), "a damaged save falls back on the one of the last start")
