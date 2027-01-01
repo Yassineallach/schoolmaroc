@@ -1,4 +1,4 @@
-# Delivery gate, version 0.17.0
+# Delivery gate, version 0.17.1
 
 Checked on 1 January 2027, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
@@ -103,6 +103,12 @@ New in 0.17.0, the name Boxwards, the package name `com.mardev.boxwards`, the re
 - On the Android 10 emulator it installed beside the old app, opened on the map, and the ad library started under its new name. Google's consent
   request failed there this time, so no ad was asked for. No puzzle was played on it in this version.
 - The icon was looked at from 1024 down to 32 pixels, in a round and a rounded launcher shape, and in one colour. Not seen on a real home screen.
+
+New in 0.17.1, only the icon, drawn flat instead of rendered. No game code changed since 0.17.0:
+
+- `tests/run.sh`: 73,867 and 6,251 checks, 0 failed. `tests/ads.gd`: 93, 0 failed. The click-through and the emulator were not repeated.
+- Looked at from 1024 down to 32 pixels, in a round and a rounded launcher shape, and in one colour. The whole hero stays inside the circle.
+- The icon files inside the built app were taken out again and looked at. Not seen on a real home screen.
 
 Not checked: a physical phone, how smooth it runs there, vibration, and how the music sounds to an ear.
 

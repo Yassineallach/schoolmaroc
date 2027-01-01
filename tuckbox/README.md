@@ -14,7 +14,7 @@ Android library of its own for the ads. It was called Tuckbox up to version 0.16
 | `tools/audio/make_audio.py` | Synthesises the sound effects |
 | `tools/audio/score.py`, `music.py` | The tunes, and the instruments that play them into loops |
 | `tests/` | Rules tests, click-through of every control, screenshot driver |
-| `tools/icon/`, `docs/store/` | The icon: how it is modelled and rendered, and the files for the stores |
+| `tools/icon/`, `docs/store/` | The icon: the script that draws it, and the files for the stores |
 | `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `ADS.md`, `GATE.md` (what was checked) |
 
 ## Run it

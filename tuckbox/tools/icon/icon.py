@@ -1,216 +1,162 @@
-"""Models and renders the game's icon in Blender: the red player climbing out of a box in a box in a box.
+"""Draws the icon and makes every file Android and the stores want out of it.
 
-    pip install bpy
-    python3 tools/icon/icon.py OUT.png [SIZE] [SAMPLES] [WIDTH]
+    python3 tools/icon/icon.py
 
-WIDTH is how much of the scene is seen. 1 is the store icon, 1.5 the wider picture an Android launcher crops.
+Needs Pillow, and Node with Playwright and Chromium to turn the drawing into pixels.
+
+A box holds the whole picture again, and the hero breaks out of every one of them. The bend is not drawn by
+hand: a flat square goes through an exponential around the point where the boxes vanish, so each hero swells
+on its way out and every smaller one is the same shape.
 """
+import cmath
 import math
-import sys
+import os
+import subprocess
+import tempfile
 
-import bpy
-from mathutils import Vector
+from PIL import Image
 
-OUT = sys.argv[1]
-SIZE = int(sys.argv[2]) if len(sys.argv) > 2 else 512
-SAMPLES = int(sys.argv[3]) if len(sys.argv) > 3 else 48
-WIDTH = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
-FACE = sys.argv[5] if len(sys.argv) > 5 else "sly"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..")
 
-RED, BLUE, DEEP = "f01f10", "0a7cff", "0a3796"
-FLOOR, GOLDS = "d9560a", ["ffb800", "ff9600", "f96a02", "de4a04"]
-CREAM, INK = "fff6e4", "1d0f12"
+RED, EDGE, CREAM, INK = "#ef3b24", "#a81e12", "#fff3df", "#2b1210"
+WALL, LIP, FLOOR, FLOOR_2 = "#2f8bff", "#1c5cc0", "#12275c", "#16306e"
+NIGHT, GOLD, EMBER, CRIMSON = "#050a24", "#ffc22e", "#ff8a5c", "#d12a52"
 
+BOX_X, BOX_Y, BOX = 44, 36, 640
+WALL_W = BOX * .14
+INNER = (BOX - 2 * WALL_W) / 1024
+VANISH = complex((BOX_X + WALL_W) / (1 - INNER), (BOX_Y + WALL_W) / (1 - INNER))
+OUT, WAY, SWELL, TILT = 655, math.radians(42), .63, math.radians(15)
 
-def linear(code):
-    def one(c):
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    return tuple(one(int(code[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1.0,)
-
-
-def paint(name, code, rough=0.34, grain=1.0, glow=0.0):
-    """Gloss paint on wood, with the grain showing through it."""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    n, link = m.node_tree.nodes, m.node_tree.links
-    b = n["Principled BSDF"]
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Coat Weight"].default_value = 0.22
-    b.inputs["Coat Roughness"].default_value = 0.12
-    base = linear(code)
-    if glow:
-        b.inputs["Emission Color"].default_value = base
-        b.inputs["Emission Strength"].default_value = glow
-    if grain == 0:
-        b.inputs["Base Color"].default_value = base
-        return m
-    place = n.new("ShaderNodeTexCoord")
-    stretch = n.new("ShaderNodeMapping")
-    stretch.inputs["Scale"].default_value = (0.9, 7.0, 3.0)
-    noise = n.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 1.6
-    noise.inputs["Detail"].default_value = 5.0
-    noise.inputs["Distortion"].default_value = 0.5
-    link.new(place.outputs["Object"], stretch.inputs[0])
-    link.new(stretch.outputs[0], noise.inputs["Vector"])
-    ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.36, 0.66
-    k = 1.0 - 0.13 * grain
-    ramp.color_ramp.elements[0].color = (base[0] * k, base[1] * k, base[2] * k, 1)
-    ramp.color_ramp.elements[1].color = base
-    link.new(noise.outputs[0], ramp.inputs[0])
-    link.new(ramp.outputs[0], b.inputs["Base Color"])
-    bump = n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.07 * grain
-    bump.inputs["Distance"].default_value = 0.03
-    link.new(noise.outputs[0], bump.inputs["Height"])
-    link.new(bump.outputs[0], b.inputs["Normal"])
-    return m
+CHIPS = [(812, 104, 52, GOLD, 14), (916, 212, 32, EMBER, -16), (742, 226, 26, EMBER, 20),
+         (120, 838, 46, GOLD, -12), (236, 928, 30, EMBER, 16)]
+# Pieces torn off behind the hero, in its own flat square: it reaches from -0.5 to 0.5.
+SHARDS = [
+    (CRIMSON, [(-.60, .02), (-.68, .06), (-.66, .20), (-.59, .15)]),
+    (EMBER, [(-.58, .21), (-.77, .17), (-.80, .40), (-.60, .46)]),
+    (GOLD, [(-.59, .53), (-.72, .50), (-.73, .66), (-.61, .68)]),
+    (CRIMSON, [(-.83, .50), (-.91, .49), (-.91, .60), (-.84, .61)]),
+    (GOLD, [(-.87, .28), (-.95, .27), (-.95, .37), (-.88, .38)]),
+    (EMBER, [(-.80, .70), (-.87, .69), (-.87, .78), (-.81, .79)]),
+    (EMBER, [(-.42, -.60), (-.25, -.59), (-.27, -.76), (-.41, -.74)]),
+    (GOLD, [(-.16, -.59), (-.06, -.58), (-.07, -.69), (-.16, -.69)]),
+    (CRIMSON, [(-.20, -.77), (-.12, -.76), (-.13, -.85), (-.20, -.85)]),
+]
 
 
-def solid(name, verts, faces, material, bevel=0.0, turn=0.0, steps=16):
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(verts, [], faces)
-    mesh.update()
-    o = bpy.data.objects.new(name, mesh)
-    bpy.context.collection.objects.link(o)
-    mesh.materials.append(material)
-    for p in mesh.polygons:
-        p.use_smooth = True
-    if bevel:
-        mod = o.modifiers.new("round", "BEVEL")
-        mod.width, mod.segments = bevel, steps
-        mod.limit_method, mod.angle_limit = "ANGLE", math.radians(40)
-        mod.harden_normals = True
-    o.rotation_euler.z = math.radians(turn)
-    return o
+def warp(u, v):
+    z = VANISH + cmath.exp(cmath.log(OUT) + 1j * WAY + SWELL * complex(u, v) * cmath.exp(1j * (TILT - WAY)))
+    return z.real, z.imag
 
 
-def rounded(half_w, half_h, r, n=14):
-    """A rounded rectangle, anticlockwise."""
+def split(points):
+    """Short steps, so that straight sides bend."""
+    out = []
+    for i, (x, y) in enumerate(points):
+        x2, y2 = points[(i + 1) % len(points)]
+        n = max(1, int(math.hypot(x2 - x, y2 - y) / .02))
+        out += [(x + (x2 - x) * j / n, y + (y2 - y) * j / n) for j in range(n)]
+    return out
+
+
+def bent(points):
+    return "M" + "L".join("%.1f %.1f" % warp(*p) for p in split(points)) + "Z"
+
+
+def rounded(cx, cy, w, h, r):
     points = []
-    for cx, cy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-        for i in range(n + 1):
-            a = math.radians(start + 90 * i / n)
-            points.append((cx * (half_w - r) + r * math.cos(a), cy * (half_h - r) + r * math.sin(a)))
-    return points
+    for sx, sy, start in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+        for i in range(13):
+            a = math.radians(start + 90 * i / 12)
+            points.append((cx + sx * (w / 2 - r) + r * math.cos(a), cy + sy * (h / 2 - r) + r * math.sin(a)))
+    return bent(points)
 
 
-def slab(name, half_w, half_h, r, low, high, material, bevel, turn=0.0):
-    ring = rounded(half_w, half_h, r)
-    n = len(ring)
-    verts = [(x, y, low) for x, y in ring] + [(x, y, high) for x, y in ring]
-    faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
-    faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-    return solid(name, verts, faces, material, bevel, turn)
+BODY = rounded(0, 0, 1, 1, .13)
+WHITES = [rounded(-.03 + s * .2, -.07, .185, .34, .092) for s in (-1, 1)]
+PUPILS = [rounded(-.004 + s * .2, -.045, .126, .126, .0629) for s in (-1, 1)]
+MOUTH = rounded(-.01, .215, .13, .04, .02)
 
 
-def wall(name, outer, inner, r_out, r_in, low, high, material, bevel, turn=0.0):
-    a, b = rounded(outer, outer, r_out), rounded(inner, inner, r_in)
-    n = len(a)
-    verts = [(x, y, z) for ring, z in ((a, low), (a, high), (b, high), (b, low)) for x, y in ring]
-    faces = [(s * n + i, s * n + (i + 1) % n, (s + 1) % 4 * n + (i + 1) % n, (s + 1) % 4 * n + i)
-             for s in range(4) for i in range(n)]
-    return solid(name, verts, faces, material, bevel, turn)
+def rect(x, y, w, h, r, fill, more=""):
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r:.1f}" fill="{fill}" {more}/>'
 
 
-def egg(name, where, size, material, parent):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, location=where)
-    o = bpy.context.object
-    o.name, o.scale = name, size
-    o.data.materials.append(material)
-    bpy.ops.object.shade_smooth()
-    o.parent = parent
-    return o
+def shape(d, fill, more=""):
+    return f'<path d="{d}" fill="{fill}" {more}/>'
 
 
-def lamp(where, at, size, power, colour):
-    light = bpy.data.lights.new("lamp", "AREA")
-    light.size, light.energy, light.color = size, power, colour
-    o = bpy.data.objects.new("lamp", light)
-    o.location = where
-    o.rotation_euler = (Vector(at) - Vector(where)).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.collection.objects.link(o)
+def hero():
+    out = shape(BODY, NIGHT, 'transform="translate(4 66)" opacity=".7" filter="url(#shade)"')
+    out += shape(BODY, NIGHT, 'opacity=".75" filter="url(#shade)"')
+    for colour, corners in SHARDS:
+        d = bent(corners)
+        out += shape(d, colour, 'filter="url(#glow)" opacity=".85"')
+        out += shape(d, colour, f'stroke="{colour}" stroke-width="5" stroke-linejoin="round"')
+    out += "".join(shape(BODY, EDGE, f'transform="translate(0 {k})"') for k in range(0, 53, 3)) + shape(BODY, RED)
+    return out + "".join(shape(w, CREAM) + shape(p, INK) for w, p in zip(WHITES, PUPILS)) + shape(MOUTH, CREAM)
 
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
+def floor(first=0, last=4):
+    out = rect(first * 256, first * 256, (last - first) * 256, (last - first) * 256, 0, FLOOR)
+    return out + "".join(rect(i * 256, j * 256, 257, 257, 0, FLOOR_2)
+                         for i in range(first, last) for j in range(first, last) if (i + j) % 2)
 
-# The boxes outside the blue one, each bigger, higher and turned a little further.
-inner, top, turn = 1.5, 0.2, 6.0
-slab("floor", 1.7, 1.7, 0.3, -0.9, -0.6, paint("floor", FLOOR, grain=0.6), 0.02, 6)
-for i, code in enumerate(GOLDS):
-    wall("gold%d" % i, inner * 1.4 if i < len(GOLDS) - 1 else 12, inner, 0.46, 0.38, -0.6, top,
-         paint("gold%d" % i, code, grain=0.8), 0.07, turn)
-    inner, top, turn = inner * 1.27, top + 0.34, turn + 7.0
 
-blue = paint("blue", BLUE)
-wall("blue", 1.34, 1.04, 0.4, 0.24, -0.6, 0.85, blue, 0.1, -6)
-slab("blue floor", 1.2, 1.2, 0.2, -0.6, -0.45, paint("deep", DEEP), 0.02, -6)
+def scene(depth):
+    """All but the floor. Inside the box stands the floor and the scene again."""
+    x, y, s = BOX_X, BOX_Y, BOX
+    out = rect(x + 6, y + 50, s, s + 20, 70, NIGHT, 'opacity=".55" filter="url(#shade)"')
+    out += rect(x, y + 44, s, s, 64, LIP) + rect(x, y, s, s, 64, WALL)
+    inside = floor() + (scene(depth - 1) if depth else "") + rect(0, 0, 1024, 70, 0, LIP)
+    out += f'<g transform="translate({x + WALL_W} {y + WALL_W}) scale({INNER:.5f})"><g clip-path="url(#room)">{inside}</g></g>'
+    for cx, cy, size, colour, turn in CHIPS:
+        t = f'transform="rotate({turn} {cx} {cy})"'
+        out += rect(cx - 4, cy - 4, size + 8, size + 8, 8, colour, f'filter="url(#glow)" opacity=".75" {t}')
+        out += rect(cx, cy, size, size, size * .14, colour, t)
+    return out + hero()
 
-# The player.
-red = paint("red", RED, rough=0.28)
-body = slab("body", 0.96, 0.96, 0.3, -0.72, 0.72, red, 0.17)
-white, black = paint("white", CREAM, 0.18, 0), paint("black", INK, 0.08, 0)
-black.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.2
-black.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0.08
-shine = paint("shine", "ffffff", 0.3, 0, glow=1.6)
-for side in (-1, 1):
-    x = side * 0.385
-    egg("eye", (x, 0.16, 0.71), (0.33, 0.43, 0.13), white, body)
-    egg("pupil", (x + 0.05, 0.17, 0.79), (0.2, 0.26, 0.075), black, body)
-    if FACE == "sly" and side < 0:  # below the lid
-        egg("shine", (x - 0.03, 0.17, 0.862), (0.062, 0.07, 0.016), shine, body)
-    else:
-        egg("shine", (x - 0.03, 0.29, 0.857), (0.07, 0.085, 0.016), shine, body)
-if FACE == "sly":
-    # One lid half down and a crooked grin: it knows something about these boxes.
-    lid = egg("lid", (-0.385, 0.165, 0.712), (0.355, 0.455, 0.19), red, body)
-    cut = solid("cut", [(x, y, z) for z in (-1, 1) for x, y in ((-2, -2), (2, -2), (1.2, 0.16), (-2, 0.46))],
-                [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], red)
-    cut.hide_render, cut.parent = True, body
-    slice_ = lid.modifiers.new("cut", "BOOLEAN")
-    slice_.operation, slice_.object, slice_.solver = "DIFFERENCE", cut, "EXACT"
-ring = []
-for i in range(64):
-    a = 2 * math.pi * i / 64
-    x, y = math.cos(a), math.sin(a)
-    if FACE == "sly":  # higher and wider on one side
-        ring.append((0.04 + 0.27 * x, -0.43 + 0.1 * x + (0.21 * (1 + 0.35 * x) if y < 0 else 0.02) * y, 0.7215))
-    else:
-        ring.append((0.24 * x, -0.43 + (0.24 if y < 0 else 0.03) * y, 0.7215))
-inside = paint("mouth", "3a0508", 0.9, 0)
-inside.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
-inside.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
-solid("mouth", ring, [tuple(range(64))], inside).parent = body
-body.location = (0.0, 0.06, 1.05)
-body.rotation_euler = [math.radians(a) for a in (4, -7, 9)]
 
-lamp((-4.5, 4.0, 8.0), (0, 0, 0.5), 3.4, 560, (1.0, 0.96, 0.9))
-lamp((5.0, -3.5, 6.0), (0, 0, 0.5), 5.0, 150, (1.0, 0.92, 0.88))
-lamp((0.5, 6.0, 3.2), (0, 0, 1.2), 2.0, 150, (1.0, 0.8, 0.55))
+def one_colour():
+    """White where the phone puts its tint: one box, a second inside it, the hero in front with a clear rim."""
+    def ring(x, y, s):
+        w = s * .14
+        return rect(x, y, s, s, s * .1, "#fff") + rect(x + w, y + w, s - 2 * w, s - 2 * w, s * .07, "#000")
+    x, y = BOX_X + WALL_W, BOX_Y + WALL_W
+    out = ring(BOX_X, BOX_Y, BOX) + ring(x + 40, y + 40, 250) + shape(BODY, "#000", 'stroke="#000" stroke-width="64"')
+    out += shape(BODY, "#fff") + "".join(shape(d, "#000") for d in WHITES + [MOUTH])
+    out += "".join(shape(d, "#fff") for d in PUPILS)
+    return f'<mask id="ink" maskUnits="userSpaceOnUse" x="-512" y="-512" width="2048" height="2048">{out}</mask>' \
+           '<rect x="-512" y="-512" width="2048" height="2048" fill="#fff" mask="url(#ink)"/>'
 
-scene = bpy.context.scene
-scene.world = bpy.data.worlds.new("sky")
-scene.world.use_nodes = True
-scene.world.node_tree.nodes["Background"].inputs[0].default_value = (1.0, 0.9, 0.8, 1)
-scene.world.node_tree.nodes["Background"].inputs[1].default_value = 0.5
 
-eye, look = Vector((0, -3.6, 10.5)), Vector((0, 0.02, 0.9))
-cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-cam.location = eye
-cam.rotation_euler = (look - eye).to_track_quat("-Z", "Y").to_euler()
-cam.data.angle = 2 * math.atan(1.92 * WIDTH / (look - eye).length)
-bpy.context.collection.objects.link(cam)
-scene.camera = cam
+def draw(body, name, size, view=(0, 0, 1024)):
+    """One picture, captured at twice the size asked for and then made smaller."""
+    x, y, w = view
+    svg = f'''<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="{size}" height="{size}"
+viewBox="{x} {y} {w} {w}"><defs><clipPath id="room"><rect width="1024" height="1024" rx="70"/></clipPath>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="shade" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter></defs>{body}</svg>'''
+    page = os.path.join(WORK.name, "icon.html")
+    shot = os.path.join(WORK.name, name + ".png")
+    with open(page, "w") as f:
+        f.write(svg)
+    subprocess.run(["node", os.path.join(HERE, "capture.js"), page, shot, str(size)], check=True)
+    return Image.open(shot).convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
 
-scene.render.engine = "CYCLES"
-scene.cycles.device, scene.cycles.samples = "CPU", SAMPLES
-scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 6
-scene.render.resolution_x = scene.render.resolution_y = SIZE
-scene.view_settings.view_transform = "Standard"
-scene.view_settings.exposure = 0.12
-scene.render.image_settings.file_format = "PNG"
-scene.render.image_settings.color_mode = "RGB"
-scene.render.filepath = OUT
-bpy.ops.render.render(write_still=True)
+
+def save(image, path):
+    image.save(os.path.join(ROOT, path), optimize=True)
+
+
+WORK = tempfile.TemporaryDirectory()
+store = draw(floor() + scene(5), "store", 1024).convert("RGB")
+save(store, "docs/store/icon-1024.png")
+for target in ("docs/store/icon-512.png", "assets/icon/icon.png"):
+    save(store.resize((512, 512), Image.Resampling.LANCZOS), target)
+# A launcher shows the middle two thirds of its picture and cuts that to a shape, often a circle.
+WIDE = (538 - 890, 556 - 890, 1780)  # the whole hero stays in the circle, a corner of the box may not
+save(draw(floor(-2, 6), "background", 432, WIDE).convert("RGB"), "assets/icon/background.png")
+save(draw(scene(4), "foreground", 432, WIDE), "assets/icon/foreground.png")
+save(draw(one_colour(), "monochrome", 432, WIDE), "assets/icon/monochrome.png")

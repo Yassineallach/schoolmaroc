@@ -95,12 +95,18 @@ Ads. The owner set the limits, and `docs/ADS.md` has all of it.
 
 The game is called Boxwards. Other games and apps were already called Tuckbox.
 
-The icon is a 3D render of painted wood, asked for by the owner:
+The first icon was a 3D render. It did not fit a game drawn flat, and 0.17.1 replaced it.
+
+## Added in 0.17.1
+
+The icon is drawn in the game's own flat look. The owner chose it out of several, and asked for the
+effect of escaping that the original game has in its store pictures:
 
 | Decision | Reason |
 |---|---|
-| The red player climbing out of a blue box, which stands in a golden box, which stands in another | It is the whole game in one picture: boxes are rooms, and you go in and out of them |
-| Each box is turned a little further than the one inside it | It pulls the eye to the middle, and says that something odd is going on |
-| One eyelid half down and a crooked grin | It knows something you do not. Two open eyes and a plain smile would do for any toy |
-| Red, blue and gold, nothing else | The player is red in the game too. Warm against cool still reads at 48 pixels |
-| No words, no border, no small objects | The stores round the corners off and show it very small |
+| A blue box holds the whole picture again, six boxes deep | It is the one idea of the game, and it takes a second look to see that it does not end |
+| The hero is bent and swollen on its way out, and every smaller one the same | It looks pulled through, so the picture moves while nothing in it does |
+| Pieces break off behind it and glow. Nothing else glows but the loose chips | They show where it came from, and that it came out with force |
+| Red hero, blue box, dark floor, sparks in gold and orange | Warm jumps out of cold, and the face still reads at 48 pixels |
+| The face is the one from the game: tall eyes, small flat mouth | It stays calm while everything around it breaks. The same hero is there on the first screen |
+| Own hero, own box, own colours. Not the magenta square with two dots of the original | That one is the original's logo |
