@@ -1,8 +1,8 @@
 class_name AdmobProvider
 extends AdProvider
-## Google's ads, through the small Android library in addons/tuckbox_ads.
+## Google's ads, through the small Android library in addons/boxwards_ads.
 
-const LIBRARY := "TuckboxAds"
+const LIBRARY := "BoxwardsAds"
 
 var _library: Object
 

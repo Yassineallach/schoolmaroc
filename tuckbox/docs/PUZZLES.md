@@ -1,4 +1,4 @@
-# Puzzle design: what the original does, and how Tuckbox follows it
+# Puzzle design: what the original does, and how Boxwards follows it
 
 Research done 23 December 2026. *Read* means the source itself was opened. *Counted* means it was measured by script.
 Nothing here copies a level: only lengths and counts were taken from the published solutions.
@@ -28,7 +28,7 @@ pairs, and goals sit side by side. Loose wall blocks are rare.
 Counted from two published lists of solutions ([one][steamah], [two][gamepretty]). They cover all 364 levels.
 The solutions were typed in by players, so they are not always the shortest.
 
-| | Original | Tuckbox 0.8.0 | Tuckbox 0.9.0 | Tuckbox 0.10.0 | Tuckbox 0.11.0 | Tuckbox 0.12.0 | Tuckbox 0.13.0 | Tuckbox 0.15.0 |
+| | Original | Boxwards 0.8.0 | Boxwards 0.9.0 | Boxwards 0.10.0 | Boxwards 0.11.0 | Boxwards 0.12.0 | Boxwards 0.13.0 | Boxwards 0.15.0 |
 |---|---|---|---|---|---|---|---|---|
 | Levels | 364 | 364 | 364 | 364 | 377 | 390 | 414 | 423 |
 | Worlds | 24 places, one of them without levels. The other 23 hold 3 to 38 | 24, holding 13 to 19 | 24, holding 13 to 19 | 24, holding 13 to 19 | 25, holding 13 to 19 | 26, holding 13 to 19 | 26, holding 13 to 19, and 43 in Hard nuts | 27, as before, and 9 in the Gallery |
@@ -69,7 +69,7 @@ Measured 29 December 2026 on 0.14.0. The original's side is 13 of its boards, re
 published, whose every position could be searched. They are mostly from its early worlds, so this is a small sample.
 All figures are medians along a shortest solution.
 
-| | 13 original boards | Tuckbox 0.14.0, all 414 |
+| | 13 original boards | Boxwards 0.14.0, all 414 |
 |---|---|---|
 | Moves | 35 | 33 |
 | Share of moves that push something | 35% | 38% |
@@ -123,7 +123,7 @@ So a long solution is a weak sign of difficulty. Having to go back and forth bet
 
 ## What a script cannot do
 
-The original was shaped by a person who noticed surprises, and by about 15 people who were watched while playing. Tuckbox has had
+The original was shaped by a person who noticed surprises, and by about 15 people who were watched while playing. Boxwards has had
 neither. The levels are proven solvable and each one forces its rule. Whether they are fun is still unknown.
 
 [gdc]: https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Traynor_Patrick_SystemCentricPuzzle.pdf

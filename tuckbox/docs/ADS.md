@@ -48,16 +48,16 @@ All of them are in **`src/ads/ad_limits.gd`**.
 | `src/ads/ad_clock.gd` | Real time |
 | `src/ads/ad_provider.gd` | What an ad network has to do |
 | `src/ads/admob_provider.gd` | Google's, through the library below |
-| `addons/tuckbox_ads/` | The Android library, and the export plugin that adds it, Google's SDKs and the app ID |
+| `addons/boxwards_ads/` | The Android library, and the export plugin that adds it, Google's SDKs and the app ID |
 | `tests/ads.gd`, `tests/fake_ads.gd` | The tests, with a fake ad network and a clock they can move |
 
 SDKs: Google Mobile Ads Next-Gen 1.7.0 and User Messaging Platform 4.0.0. To update them, change the numbers in
-`addons/tuckbox_ads/plugin.gd` and `addons/tuckbox_ads/android/build.gradle`.
+`addons/boxwards_ads/plugin.gd` and `addons/boxwards_ads/android/build.gradle`.
 
 The library is stored ready to use. To build it again after changing its Java, with the Android build template
 installed and `ANDROID_HOME` set to the Android SDK:
 
-    android/build/gradlew -p addons/tuckbox_ads/android install
+    android/build/gradlew -p addons/boxwards_ads/android install
 
 The SDK can load ads ahead by itself ("preloading"). It is not used, because it retries by its own rules.
 

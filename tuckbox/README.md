@@ -1,19 +1,20 @@
-# Tuckbox
+# Boxwards
 
 A puzzle game about boxes that are also rooms, for Android. Godot 4.7 and GDScript, with one small
-Android library of its own for the ads.
+Android library of its own for the ads. It was called Tuckbox up to version 0.16.0, and its folder here still is.
 
 | Where | What |
 |---|---|
 | `src/core/` | Rules (`puzzle.gd`), level reader, world list, saving, sound, achievements, hints, player-made puzzles |
 | `src/game/` | Board drawing and colours |
 | `src/ui/` | Screens, menu, buttons, the ending, the puzzle maker |
-| `src/ads/`, `addons/tuckbox_ads/` | Ads, on Android only. **Your AdMob IDs go into `src/ads/ad_config.gd`**, see `docs/ADS.md` |
+| `src/ads/`, `addons/boxwards_ads/` | Ads, on Android only. **Your AdMob IDs go into `src/ads/ad_config.gd`**, see `docs/ADS.md` |
 | `levels/` | The puzzles, as text. Format in `docs/LEVELS.md` |
 | `tools/levelsmith/` | C++ solver and level search |
 | `tools/audio/make_audio.py` | Synthesises the sound effects |
 | `tools/audio/score.py`, `music.py` | The tunes, and the instruments that play them into loops |
-| `tests/` | Rules tests, click-through of every control, screenshot driver, icon painter |
+| `tests/` | Rules tests, click-through of every control, screenshot driver |
+| `tools/icon/`, `docs/store/` | The icon: how it is modelled and rendered, and the files for the stores |
 | `docs/` | `RULES.md`, `DESIGN.md`, `LEVELS.md`, `ADS.md`, `GATE.md` (what was checked) |
 
 ## Run it
@@ -70,17 +71,19 @@ One-time setup: install the Android SDK (platform 36, build-tools 36.1.0) and th
 templates, then set the SDK and Java paths in Editor Settings > Export > Android. The ads need Godot's Gradle
 build: choose Project > Install Android Build Template once. The first export downloads Google's SDKs.
 
-    godot --headless --path . --export-debug "Android" build/tuckbox-debug.apk
-    adb install -r build/tuckbox-debug.apk
+    godot --headless --path . --export-debug "Android" build/boxwards-debug.apk
+    adb install -r build/boxwards-debug.apk
 
 Debug builds have an "Open all" switch in the menu. Release builds do not.
 
 ### Before Google Play
 
-- `package/unique_name` is `com.tuckbox.game`. Change it in `export_presets.cfg` if you want
-  your own domain in it. It can never change after the first upload.
+- `package/unique_name` is `com.mardev.boxwards`, chosen by the owner. It can never change after the first upload.
+- Store title (25 of 30 characters): `Boxwards: Push Box Puzzle`
+- Short description (78 of 80): `Push boxes into boxes, then step inside them. 423 logic puzzles, play offline.`
+- Leave "Sokoban" (a registered trademark) and the name of the original game out of the title.
 - Create your own release keystore, keep it out of git, and set it in the export dialog.
 - Put in your AdMob IDs and go through the two checklists in `docs/ADS.md`. You need a web page with a privacy policy.
 - Play takes an `.aab`: pick AAB as the format in the export dialog.
-- Check the name "Tuckbox" for trademarks in the countries you plan to sell in.
-- The icon in `assets/icon/` is a draft.
+- Check the name "Boxwards" for trademarks in the countries you plan to sell in.
+- The icon for the listing is `docs/store/icon-512.png`. The App Store wants `icon-1024.png`.

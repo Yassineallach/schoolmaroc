@@ -762,7 +762,7 @@ func _maker() -> void:
 	await _wait(0.5)
 
 	print("  Nonsense")
-	_check("words are not a puzzle", _mine.take_in("Hello")[1].begins_with("There is no Tuckbox"))
+	_check("words are not a puzzle", _mine.take_in("Hello")[1].begins_with("There is no Boxwards"))
 	_check("a cut one is damaged", _mine.take_in(sent.left(-5))[1].contains("damaged"))
 	var text: String = drafts.fresh().to_text("x")
 	_check("a fresh one is sound", drafts.trouble_in(text) == "")

@@ -11,14 +11,14 @@ so check the link before reusing one. I did not play any of these games for this
 
 ## The short version
 
-1. **Tuckbox has no rule of its own yet.** Pushing, entering, leaving, eating, boxes inside
+1. **Boxwards has no rule of its own yet.** Pushing, entering, leaving, eating, boxes inside
    themselves and both endless loops all have a counterpart in Patrick's Parabox. The wooden look is ours, the
    puzzles are not yet distinct. This matters most.
 2. **The best candidate is "a full box is heavy".** Tuck something into the box and it can no
    longer be pushed, so you go inside it instead. It fits the name and grows out of a rule we have.
-3. **Being stuck is the weak spot of the genre, and of Tuckbox.** Can of Wormholes answers it with
+3. **Being stuck is the weak spot of the genre, and of Boxwards.** Can of Wormholes answers it with
    small playable hint levels. Players love that, and Parabox players complain that they have none.
-4. **Nobody outside this project has played Tuckbox.** A session with about five new players should
+4. **Nobody outside this project has played Boxwards.** A session with about five new players should
    come before any large level work.
 
 ## 1. What Patrick's Parabox does
@@ -36,7 +36,7 @@ so check the link before reusing one. I did not play any of these games for this
 ### How the rules were chosen
 
 - Entering only through the middle of a side was a decision. An early version tried the other tiles
-  too, and Traynor dropped it as "inelegant" ([design article][ga]). *Verified.* Tuckbox made the same choice.
+  too, and Traynor dropped it as "inelegant" ([design article][ga]). *Verified.* Boxwards made the same choice.
 - His stated principle: "Prioritize natural/organic behavior of the system" and avoid arbitrary
   choices ([design article][ga]). *Verified.*
 - Rules that did not fit the main game went into the appendices, each marked with a symbol in the
@@ -83,7 +83,7 @@ block four times over, push out from inside, and finally combine all of it. One 
 | **Baba Is You on phones** | Drag moves one tile, two fingers undo. The reviewer wanted a choice of controls | [TapSmart][baba]. Verified. $6.99 on Google Play: summary only |
 | **Recursed** | Rooms inside chests, but as a platform game. Leaving a room resets it | [Game Wisdom][rec]. Summary only |
 
-## 3. Tuckbox measured
+## 3. Boxwards measured
 
 I searched every position the player can reach in each of the 78 levels with the project's own rules
 engine. Four of them (out-9, tog-3, tog-7, tog-8) have over 1.5 million positions, so their figures are partial.
@@ -98,7 +98,7 @@ engine. Four of them (out-9, tog-3, tog-7, tog-8) have over 1.5 million position
 
 ## 4. Side by side
 
-| | Patrick's Parabox | Tuckbox today | Gap |
+| | Patrick's Parabox | Boxwards today | Gap |
 |---|---|---|---|
 | Rules | About 18 worlds of variations, plus appendices | Same core, fewer variations | **No rule of its own** |
 | Level origin | Found by hand, cut hard after playtests | 15 hand-made, the rest generated and then picked. All proven solvable, none playtested | **Solvable is not the same as interesting** |
@@ -117,7 +117,7 @@ bans titles or icons so similar that users may be misled ([policy][gp]). So simi
 forbidden, but level layouts, art, names and store text should be clearly ours. Do not copy any Parabox
 level, and do not use its name in the store listing. This is not legal advice.
 
-## 5. The rule that could make Tuckbox its own game
+## 5. The rule that could make Boxwards its own game
 
 ### First choice: a full box is heavy
 
@@ -126,11 +126,11 @@ and nothing else, so 0.10.0 removes it.
 
 > A box with a thick base can be pushed only while it is empty.
 
-- **It uses what we have.** In Tuckbox you push first and enter only if the box will not budge. A full
+- **It uses what we have.** In Boxwards you push first and enter only if the box will not budge. A full
   heavy box never budges, so you walk into it even on open floor. Tucking a crate inside turns a thing you
   push into a place you enter. Today you need a wall behind the box for that.
 - **You can see it.** The contents are already drawn inside every box, so there is no hidden counter.
-- **It gives a reason to pack and unpack**, which is what the name Tuckbox promises.
+- **It gives a reason to pack and unpack**, which is what the old name, Tuckbox, promised.
 - **It meets the strange rules well.** A heavy box that contains itself is never empty, so it can never be
   pushed. Eating the last crate inside makes the box light again.
 - **Old levels stay valid**, because only boxes with the thick base follow the rule.
@@ -174,7 +174,7 @@ box. After that 4 and 3, since hint levels should be written for final levels. 6
   16 KB memory pages.
 - *Summary only, from third-party guides:* new apps must target Android 16 (API 36), and personal developer
   accounts created after 13 November 2023 need 12 testers for 14 days. Check both in Play Console.
-- The name Tuckbox still needs a trademark check.
+- The name Boxwards still needs a trademark check.
 
 ## 8. What I could not confirm
 

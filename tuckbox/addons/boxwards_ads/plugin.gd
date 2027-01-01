@@ -21,13 +21,13 @@ class AdExport extends EditorExportPlugin:
 	]
 
 	func _get_name() -> String:
-		return "TuckboxAds"
+		return "BoxwardsAds"
 
 	func _supports_platform(platform: EditorExportPlatform) -> bool:
 		return platform is EditorExportPlatformAndroid
 
 	func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
-		return ["tuckbox_ads/tuckbox_ads.aar"]
+		return ["boxwards_ads/boxwards_ads.aar"]
 
 	func _get_android_dependencies(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 		return PackedStringArray(NEEDS)

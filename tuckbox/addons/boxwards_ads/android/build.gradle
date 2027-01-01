@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'com.tuckbox.ads'
+    namespace 'com.mardev.boxwards.ads'
     compileSdk 36
     buildToolsVersion '36.1.0'
     defaultConfig {
@@ -25,7 +25,7 @@ dependencies {
 
 tasks.register('install', Copy) {
     dependsOn 'assembleRelease'
-    from 'build/outputs/aar/tuckbox_ads-release.aar'
+    from 'build/outputs/aar/boxwards_ads-release.aar'
     into '..'
-    rename { 'tuckbox_ads.aar' }
+    rename { 'boxwards_ads.aar' }
 }

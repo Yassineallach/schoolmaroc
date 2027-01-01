@@ -1,4 +1,4 @@
-// Tuckbox rules, C++ side. Must stay in step with src/core/puzzle.gd;
+// Boxwards rules, C++ side. Must stay in step with src/core/puzzle.gd;
 // tests/run_tests.gd replays traces from `levelsmith trace` to prove it.
 #pragma once
 #include <algorithm>

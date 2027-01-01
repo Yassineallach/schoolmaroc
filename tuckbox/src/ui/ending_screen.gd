@@ -94,7 +94,7 @@ func _tell() -> void:
 		["%d puzzles" % solved, "That is how many you have solved."],
 		["%d moves" % moves, "That is what your best solutions add up to."],
 		["The letters", "Bagel Fat One and Gabarito, both free to use under the Open Font License."],
-		["The workbench", "Tuckbox was made with the Godot Engine."],
+		["The workbench", "Boxwards was made with the Godot Engine."],
 		["One more door", "It is a big room. Mind the toys."],
 		["All of them", "One toy from every world. Thank you for playing. On the map, Hard nuts, Odds and ends and the Gallery are open now."],
 	]

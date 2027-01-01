@@ -1,4 +1,4 @@
-// levelsmith: checks, traces and searches for Tuckbox levels.
+// levelsmith: checks, traces and searches for Boxwards levels.
 //   levelsmith check FILE...            solve every level, print length and what it needs
 //   levelsmith stamp FILE               rewrite FILE with fresh shortest solutions
 //   levelsmith trace FILE...            random play dump used by tests/run_tests.gd

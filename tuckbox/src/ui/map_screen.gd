@@ -105,7 +105,7 @@ func _count(w: int) -> String:
 ## Say what the player is standing in front of.
 func _describe() -> void:
 	var here := world_here()
-	var title := "Tuckbox"
+	var title := "Boxwards"
 	var line := "Walk into a box." if by_pad else "Walk into a box, or tap it." if Progress.arrows else "Swipe to walk into a box, or tap it."
 	var spot := _ahead()
 	if spot.x >= 0:

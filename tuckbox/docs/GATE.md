@@ -1,6 +1,6 @@
-# Delivery gate, version 0.16.0
+# Delivery gate, version 0.17.0
 
-Checked on 30 December 2026, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
+Checked on 1 January 2027, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
 
 ## Hard gate
@@ -10,7 +10,7 @@ emulator (2280x1080, drawn in software, so slow). Not checked on a physical phon
 | R-02 copy | PASS | Search for the long dash in source, docs and levels finds none |
 | R-03 mobile layout | PASS | No clipped text at the sizes above. Touch targets 48 dp or more |
 | R-17, R-18, R-36, R-38 honesty | PASS | The only numbers shown are the player's own, in the ending too. The ending credits the fonts and the engine, and names no people |
-| R-23 assets | PASS | Name and look were chosen by the owner. The icon is marked as a draft |
+| R-23 assets | PASS | Name and look were chosen by the owner. The icon was made to the owner's written brief |
 | R-24, R-26 no dead controls | PASS | `tests/clicks.gd` presses every control |
 | R-25 contrast | PASS | Lowest measured pair is 4.3:1, on large titles. Names of locked worlds are 5.1:1. Boxes and walls are at least 3:1 on every floor, held by a test, in the plain and pencil styles too, words on plates 10.4:1 |
 | R-27 states | PASS | Locked, open and solved are drawn differently, and so are achievements earned and not. The only things fetched are ads. A button for one is not there until its ad is loaded, and nothing waits for one, so there is no loading state to show. A failed save is only written to the log. My puzzles says what to do when it is empty, and a pasted text that is no puzzle is refused with a reason |
@@ -95,6 +95,14 @@ So the waiting was seen for real: 6 tries for each ad unit after 30 seconds, 1, 
 went straight on, and the hint offered only "Show me".
 
 Not checked: a real ad on the screen, and so opening, closing, earning a reward and the return of the sound around a real one, the consent form itself, and "Privacy choices".
+
+New in 0.17.0, the name Boxwards, the package name `com.mardev.boxwards`, the rebuilt ad library and the icon:
+
+- All the parts of `tests/clicks.gd`: 452 checks, 0 failed. `tests/ads.gd`: 93. `SEED=51 tests/run.sh`: 73,867 and 6,251. `tests/monkey.gd` once: nothing wrong.
+- The old name is nowhere in the exported app, neither in its code nor in its files.
+- On the Android 10 emulator it installed beside the old app, opened on the map, and the ad library started under its new name. Google's consent
+  request failed there this time, so no ad was asked for. No puzzle was played on it in this version.
+- The icon was looked at from 1024 down to 32 pixels, in a round and a rounded launcher shape, and in one colour. Not seen on a real home screen.
 
 Not checked: a physical phone, how smooth it runs there, vibration, and how the music sounds to an ear.
 

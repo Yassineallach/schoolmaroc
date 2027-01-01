@@ -90,3 +90,17 @@ Ads. The owner set the limits, and `docs/ADS.md` has all of it.
 | Buttons for ads look like any other button and say "Watch an ad" first | The player should know the price before the prize. The one red action on a screen is never an ad |
 | No ad before the ending, and none in the player's own puzzles | The ending is one walk from the last puzzle on. The maker is a workbench |
 | An hour without ads is offered only after the first one was seen | Before that it would sell the cure for something the player has not met |
+
+## Added in 0.17.0
+
+The game is called Boxwards. Other games and apps were already called Tuckbox.
+
+The icon is a 3D render of painted wood, asked for by the owner:
+
+| Decision | Reason |
+|---|---|
+| The red player climbing out of a blue box, which stands in a golden box, which stands in another | It is the whole game in one picture: boxes are rooms, and you go in and out of them |
+| Each box is turned a little further than the one inside it | It pulls the eye to the middle, and says that something odd is going on |
+| One eyelid half down and a crooked grin | It knows something you do not. Two open eyes and a plain smile would do for any toy |
+| Red, blue and gold, nothing else | The player is red in the game too. Warm against cool still reads at 48 pixels |
+| No words, no border, no small objects | The stores round the corners off and show it very small |

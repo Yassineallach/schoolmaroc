@@ -1,6 +1,6 @@
 class_name Puzzle
 extends RefCounted
-## The rules of Tuckbox, with no drawing and no input.
+## The rules of Boxwards, with no drawing and no input.
 ## tools/levelsmith/engine.hpp holds the same rules in C++ for the level search.
 ## tests/run_tests.gd replays random play through both and compares every state.
 

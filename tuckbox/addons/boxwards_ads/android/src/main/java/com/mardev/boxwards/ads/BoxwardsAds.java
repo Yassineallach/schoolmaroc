@@ -1,4 +1,4 @@
-package com.tuckbox.ads;
+package com.mardev.boxwards.ads;
 
 import android.app.Activity;
 import android.util.Log;
@@ -38,13 +38,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * when to load, when to show and what to do after a failure is up to src/ads in the game.
  * Every call that is answered at all is answered, also when something goes wrong here.
  */
-public class TuckboxAds extends GodotPlugin {
-    private static final String TAG = "TuckboxAds";
+public class BoxwardsAds extends GodotPlugin {
+    private static final String TAG = "BoxwardsAds";
 
     private final Map<String, Object> ads = new ConcurrentHashMap<>(); // placement -> loaded ad
     private boolean started = false;
 
-    public TuckboxAds(Godot godot) {
+    public BoxwardsAds(Godot godot) {
         super(godot);
     }
 

@@ -1,4 +1,4 @@
-"""The tunes of Tuckbox, one for each world and a few for the places between.
+"""The tunes of Boxwards, one for each world and a few for the places between.
 
 A tune is written in steps of its scale: 0 is the home note, 7 the same note an octave up.
 After a step: ' half a beat, " a quarter, nothing one beat, . one and a half, - two, -- three,

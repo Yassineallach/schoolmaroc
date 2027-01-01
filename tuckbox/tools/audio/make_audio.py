@@ -1,4 +1,4 @@
-"""Synthesises the sound effects of Tuckbox (the music is in music.py). Run: python3 tools/audio/make_audio.py
+"""Synthesises the sound effects of Boxwards (the music is in music.py). Run: python3 tools/audio/make_audio.py
 Needs numpy. Output goes to assets/audio."""
 import pathlib
 import wave

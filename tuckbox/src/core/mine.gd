@@ -95,14 +95,14 @@ static func solved(played: Dictionary, route: String) -> void:
 
 ## What to send somebody: a line for people and a line for the game.
 static func to_send(id: String) -> String:
-	return "A Tuckbox puzzle: %s\n%s" % [level(id).title, Draft.pack(text(id) + "solution %s\n" % solution(id))]
+	return "A Boxwards puzzle: %s\n%s" % [level(id).title, Draft.pack(text(id) + "solution %s\n" % solution(id))]
 
 
 ## Take in a pasted puzzle. Returns [id, ""] or ["", what is wrong with it].
 static func take_in(pasted: String) -> Array:
 	var contents := Draft.unpack(pasted)
 	if contents == "":
-		return ["", "There is no Tuckbox puzzle in what you copied last." if not pasted.contains(Draft.STAMP) else "That puzzle is damaged. Copy the whole of it and try again."]
+		return ["", "There is no Boxwards puzzle in what you copied last." if not pasted.contains(Draft.STAMP) else "That puzzle is damaged. Copy the whole of it and try again."]
 	var wrong := Draft.trouble_in(contents)
 	if wrong != "":
 		return ["", wrong]

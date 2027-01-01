@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <meta-data
-            android:name="org.godotengine.plugin.v2.TuckboxAds"
-            android:value="com.tuckbox.ads.TuckboxAds" />
+            android:name="org.godotengine.plugin.v2.BoxwardsAds"
+            android:value="com.mardev.boxwards.ads.BoxwardsAds" />
     </application>
 </manifest>
