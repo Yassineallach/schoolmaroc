@@ -5,7 +5,7 @@ from PIL import Image, ImageFilter
 from scipy.interpolate import RBFInterpolator
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
-from cloth import mantle_at, over_wing, wing_at, wing_uv
+from cloth import BACK as BACK_EDGE, LEFT, RIGHT, mantle_at, over_wing, wing_at, wing_uv
 from looks import tunic
 
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../art/glazier/sheet.png")
@@ -40,10 +40,9 @@ SIDE = {
     "Sleeves": [(715, 342, 378), (760, 302, 382), (838, 292, 385)],
     "Hands": [(1046, 302, 380), (1085, 303, 400), (1126, 325, 384)],
     "Cuffs": [(842, 276, 386), (940, 271, 398), (1050, 269, 405)],
-    "Cape": [(812, 250, 275), (900, 165, 278), (1000, 95, 264), (1110, 35, 260), (1170, 75, 255), (1280, 115, 232), (1385, 136, 143)],
     "Tunic Chest_Strap Front_Strip": [(640, 440, 480), (700, 400, 490), (780, 386, 505), (838, 388, 528)],
     "Belt Buckle": [(840, 392, 535), (914, 398, 540)],
-    "Coat_Right Coat_Back Hip_Straps Coat_Left|Coat_Right Coat_Left Coat_Back Hip_Straps": [(922, 402, 540), (1000, 406, 545), (1080, 396, 540), (1130, 285, 540), (1200, 264, 540), (1262, 500, 530)],
+    "Coat_Right Coat_Back Hip_Straps Coat_Left|Hip_Straps": [(922, 402, 540), (1000, 406, 545), (1080, 396, 540), (1130, 285, 540), (1200, 264, 540), (1262, 500, 530)],
     "Trousers": [(1195, 300, 492), (1240, 276, 497), (1290, 264, 495), (1327, 290, 468)],
     "Boots": [(1332, 286, 461), (1405, 288, 461), (1412, 298, 445), (1450, 298, 480), (1480, 298, 518), (1500, 302, 524)],
 }
@@ -93,9 +92,9 @@ FITS = {
     "Hair": blond, "Hair_Under": blond,
     "Skin": fleshy, "Skin_Shade": fleshy,
     "Ear": lambda c: (c[..., 0] > 0.55) & (c[..., 0] > c[..., 1] * 1.2) & ((c[..., 1] < c[..., 2] * 1.3) | (c[..., 0] > c[..., 1] * 1.8)),
-    "Tunic": lambda c: ~warm(c), "Weave": lambda c: ~warm(c), "Slit": lambda c: ~warm(c), "Collar": lambda c: (c.mean(-1) < 0.42) & ~warm(c), "Hood": lambda c: c[..., 1] > c[..., 0] * 0.98, "Mantle": lambda c: c[..., 1] > c[..., 0] * 0.98,
+    "Tunic": lambda c: ~warm(c) | (c[..., 0] < c[..., 1] * 1.2), "Weave": lambda c: ~warm(c), "Slit": lambda c: ~warm(c), "Collar": lambda c: (c.mean(-1) < 0.42) & ~warm(c), "Hood": lambda c: c[..., 1] > c[..., 0] * 0.98, "Mantle": lambda c: c[..., 1] > c[..., 0] * 0.98,
     "Cape": lambda c: c[..., 0] > c[..., 2] * 1.5, "Cape_Lining": lambda c: c[..., 0] > c[..., 2] * 1.5, "Linen": lambda c: (c[..., 0] > c[..., 2] * 1.2) & (c[..., 0] > 0.4), "Cuff": lambda c: (c[..., 1] > c[..., 0] * 0.94) & (c.mean(-1) > 0.2),
-    "Trousers": lambda c: ~warm(c) & (c.mean(-1) < 0.33), "Belt": lambda c: (c[..., 0] > c[..., 2] * 1.25) & (c[..., 0] > 0.2), "Leather": lambda c: (c[..., 0] > c[..., 1] * 1.25) & (c[..., 0] > c[..., 2] * 1.3) & (c[..., 1] < 0.5) & (c[..., 0] > 0.28), "Boot": lambda c: c[..., 0] > c[..., 2] * 1.2, "Boot_Cuff": lambda c: c[..., 0] > c[..., 2] * 1.2,
+    "Trousers": lambda c: (c[..., 0] < c[..., 2] * 1.05) & (c.mean(-1) < 0.33), "Belt": lambda c: (c[..., 0] > c[..., 2] * 1.25) & (c[..., 0] > 0.2), "Leather": lambda c: (c[..., 0] > c[..., 1] * 1.25) & (c[..., 0] > c[..., 2] * 1.3) & (c[..., 1] < 0.5) & (c[..., 0] > 0.28), "Boot": lambda c: c[..., 0] > c[..., 2] * 1.2, "Boot_Cuff": lambda c: c[..., 0] > c[..., 2] * 1.2,
     "Gold": lambda c: c[..., 0] > c[..., 2] * 1.2,
 }
 
@@ -186,6 +185,51 @@ def pulled(view, name, rows):
     return lambda q: q + move(q)
 
 
+def zigzag(t):
+    """Up and down between 0 and 1, to go on with a pattern where the sheet shows no more of it."""
+    return 1 - np.abs(np.mod(t, 2) - 1)
+
+
+def wrapped(name, p):
+    """Where the sheet paints a piece that goes round the body, by its turn and height. Returns view, pixels and which points."""
+    a = np.linspace(-np.pi, np.pi, 721)
+    if name == "Belt":
+        ring = tunic(a, 228.0, 4.0)
+        t = np.degrees(a[cKDTree(ring[:, :2]).query(p[:, :2])[1]])
+        z0, z1 = np.percentile(p[:, 2], [1, 99])
+        y = 913 - (p[:, 2] - z0) / (z1 - z0) * 83
+        on = np.abs(t) < 130
+        front = 531 + 158 * np.sin(np.radians(np.clip(t, -50, 50)))
+        more = np.maximum(np.abs(t) - 50, 0) * 2.1
+        left = 385 + 140 * zigzag((front - 385 - more) / 140)
+        right = 600 + 84 * zigzag((front - 600 + more) / 84)
+        return "f", np.stack([np.where(np.abs(t) <= 50, front, np.where(t < 0, left, right)), y], -1), on
+    zs = np.linspace(70, 225, 78)
+    net = np.concatenate([tunic(a, z, 1.0) for z in zs])
+    k = cKDTree(net).query(p, workers=3)[1]
+    t, z = np.degrees(a[k % len(a)]), zs[k // len(a)] + (p[:, 2] - net[k, 2])
+    edge = {"Coat_Right": RIGHT, "Coat_Left": LEFT, "Coat_Back": BACK_EDGE}[name]
+    e = np.array(sorted(q for q in edge if q[1] < 217), float)
+    if name == "Coat_Back":
+        t = np.mod(t, 360)
+        side = np.sign(t - 180) + (t == 180)
+        x = 550 + side * 95 * zigzag(np.abs(t - 180) / 33)
+        up = (z - np.interp(t, e[:, 0], e[:, 1])) * 2.49
+        y = np.interp(np.abs(x - 550), [0, 98], [1204, 1132]) - np.where(up < 140, up, 50 + 90 * zigzag((up - 50) / 90))
+        return "b", np.stack([x, y], -1), np.ones(len(p), bool)
+    # Beyond the edge of the front view the pattern runs back.
+    u = np.where(np.abs(t) > 60, np.sign(t) * np.maximum(120 - np.abs(t), 14), t)
+    low, low_u = np.interp(t, e[:, 0], e[:, 1]), np.interp(u, e[:, 0], e[:, 1])
+    z = low_u + (z - low) * (TOP - low_u) / (TOP - low)
+    r = np.array(CORNERS["f", name], float)
+    go = RBFInterpolator(r[:, :2] * [1.5, 1], r[:, 2:], kernel="linear")
+    return "f", go(np.stack([u * 1.5, z], -1)), np.ones(len(p), bool)
+
+
+TOP = 218
+WRAPPED = ("Belt", "Coat_Right", "Coat_Left", "Coat_Back")
+
+
 def picture():
     """The sheet, a little sharper, and without the eyes, brows and mouth, which are parts of their own."""
     img = Image.open(FILE).convert("RGB")
@@ -219,6 +263,14 @@ def project(skin, out):
     look[head] = way[head] * [1, 1, 0] * 0.5 + nor[head] * 0.5
     neck = (own == names.index("Head")) & (at[:, 2] < 381)
     total, colour = np.zeros(len(f)), np.zeros((len(f), 3))
+    only = np.full(len(f), "")
+    laid = np.zeros((len(f), 2))
+    for name in WRAPPED:
+        m = np.nonzero((own == names.index(name)) & np.isin(mat, ("Belt", "Tunic", "Weave", "Slit")))[0]
+        view, px, on = wrapped(name, at[m])
+        only[m[on]], laid[m[on]] = view, px[on]
+    only[np.isin(mat, ("Cape", "Cape_Lining"))] = "b"
+    beside = np.full(len(f), "")
     fits, tones = np.zeros((len(VIEWS), len(f)), bool), np.zeros((len(VIEWS), len(f), 3), "f4")
     for view in VIEWS:
         who, near = seen(view, skin.parts)
@@ -260,6 +312,10 @@ def project(skin, out):
                 if v == view:
                     take = own == names.index(n)
                     to_sheet[take] = pulled(view, n, rows)(q[take])
+            # Some pieces take one drawing all round.
+            m = np.isin(own, [names.index(n) for n in WRAPPED]) & (only == view)
+            to_sheet[m] = laid[m]
+        good = np.where(only == view, True, good & (only == ""))
         good &= np.isfinite(to_sheet[:, 0])
         good = (good | hair) & np.isfinite(to_sheet[:, 0]) & ~neck
         x0, y0 = VIEWS[view][0][:2]
@@ -274,10 +330,14 @@ def project(skin, out):
                 good[m] &= FITS[name](tone[m])
         fits[list(VIEWS).index(view)], tones[list(VIEWS).index(view)] = good & hair, c
         if view == "f":
-            ahead = good & hair & (nor @ np.array(TOWARD["f"], float) > 0.2) & (near[i[:, 1], i[:, 0]] < d + 3)
+            ahead = good & hair & (-nor[:, 1] > np.maximum(0.2, 0.5 * np.abs(nor[:, 0]))) & (near[i[:, 1], i[:, 0]] < d + 3)
             ahead &= (c[:, 1] > c[:, 2] * 1.36) | (c[:, 0] > 0.8)  # not the brow in the shade of a lock
+        if view == "b":
+            behind = good & hair & (nor[:, 1] > np.maximum(0.2, np.abs(nor[:, 0]))) & (near[i[:, 1], i[:, 0]] < d + 3)
+        if view in "sm":
+            beside[good & hair & (nor[:, 0] * TOWARD[view][0] > np.maximum(0.2, np.abs(nor[:, 1:]).max(1))) & (near[i[:, 1], i[:, 0]] < d + 3)] = view
         good &= ~hair
-        weight = np.where(good, np.maximum(facing, 0) ** 7 + 1e-6, 0)
+        weight = np.where(good, np.where(only == view, 1, np.maximum(facing, 0) ** 7 + 1e-6), 0)
         total += weight
         colour += weight[:, None] * c
     # A facet of the hair belongs to one view: the one it was traced from, or the one it faces if it would smear there.
@@ -288,15 +348,18 @@ def project(skin, out):
         if not hair[m[0]]:
             continue
         k = f[m[0]]
-        rank = turn @ (way[m].mean(0) * 0.4 + skin.nor[k] * 0.6)
-        v = h.view.get(skin.key[k], "")
-        if v and skin.nor[k] @ np.array(TOWARD[v], float) >= 0.6 * (turn @ skin.nor[k]).max():
-            rank[list(VIEWS).index(v)] += 1
-        rank = np.where(turn @ skin.nor[k] > 0.1, rank, rank - 2) + np.minimum(fits[:, m].mean(1), 0.8) * 1.5
+        rank = turn @ skin.nor[k] * [1.25, 1, 1, 1.1, 0.9]
+        rank = rank + np.minimum(fits[:, m].mean(1), 0.8) * 1.2
         v = int(np.argmax(rank))
         total[m], colour[m] = fits[v, m], tones[v, m] * fits[v, m][:, None]
+    for v in "sm":
+        m = beside == v
+        total[m], colour[m] = 1, tones[list(VIEWS).index(v)][m]
     # The locks over the face are drawn as the front of the sheet shows them.
     total[ahead], colour[ahead] = 1, tones[0][ahead]
+    total[behind], colour[behind] = 1, tones[list(VIEWS).index("b")][behind]
+    fore = ahead.copy()
+    ahead |= behind | (beside != "")
     for m in np.split(order, np.nonzero(np.diff(f[order]))[0] + 1):
         a, b = m[ahead[m]], m[~ahead[m]]
         if len(a) > 0.3 * len(m) and len(b):
@@ -306,6 +369,7 @@ def project(skin, out):
     have = total > 0
     new = out[sel].copy()
     new[have] = colour[have] / total[have][:, None]
+    new[mat == "Cape_Lining"] *= 0.8
     # Paper that no view shows takes the nearest colour of its part, or its own pattern in the colours of the sheet.
     for name in PAPERS:
         for o in np.unique(own[mat == name]):
@@ -329,6 +393,7 @@ def project(skin, out):
             odd |= (new[m][:, 0] < new[m][:, 1] * 1.13) & (new[m].mean(1) < 0.72)
             odd |= (new[m][:, 1] < new[m][:, 2] * 1.3) & (new[m].mean(1) < 0.72)  # and skin
             odd &= ~ahead[m] | (new[m].mean(1) < 0.24)
+            odd |= (new[m][:, 0] > new[m][:, 1] * 1.55) & (new[m][:, 0] > 0.6) & ~fore[m] & (np.abs(at[m][:, 2] - 430) < 40)  # the ear
         if odd.any():
             _, k = cKDTree(at[m[~odd]]).query(at[m[odd]], k=12, workers=3)
             new[m[odd]] = new[m[~odd]][k].mean(1)
