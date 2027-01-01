@@ -129,20 +129,17 @@ func _moves() -> void:
 	await _wait(0.9)
 	var game: Control = _main._screen
 	var board: Control = game.board
-	var blocked := -1
-	for d in 4:
-		if game.puzzle.step(d) == null:
-			blocked = d
-		else:
-			game.puzzle.undo()
+	while game.puzzle.step(3):  # as far left as it goes
+		pass
 	board.show_puzzle(game.puzzle)
-	if blocked >= 0:
-		game._press(blocked)
-		_check("bumping into something shows", not board._jolts.is_empty() and board.sparks.count() > 0)
-		_check("and holds nobody up", not board.is_animating())
-		await _wait(0.5)
-		game._press(blocked, false)
-		_check("leaning on it goes quiet", board._jolts.is_empty())
+	game._press(3)
+	_check("bumping into something shows", not board._jolts.is_empty() and board.sparks.count() > 0)
+	_check("and holds nobody up", not board.is_animating())
+	await _wait(0.5)
+	game._press(3, false)
+	_check("leaning on it goes quiet", board._jolts.is_empty())
+	game.restart()
+	await _wait(0.5)
 	var first := "urdl".find(game.level().solution[0])
 	game._press(first)
 	while board.is_animating():

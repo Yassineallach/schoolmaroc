@@ -6,39 +6,40 @@ inf J A 2
 room A
 #.#.#.#
 #.....#
-#A.I..#
-#....p#
-#######
-#..@..#
+#A...I#
+#..p..#
+#..####
+###..@#
 ###J###
-solution lluuddlluurrrruu
+solution rruuddlllluurruurr
 
 level deep-4
-twin T A
 eps E A
-twin U A
+twin T A
 eps F A 2
+twin U A
 room O
-#########
-###...###
-###...###
-###...###
-#.E...A.#
-#p.....y#
-#.......#
-#......@#
-#########
+##########
+##########
+##...#####
+##....@###
+##.....A.#
+#.......y#
+#.E......#
+#...p....#
+#######..#
+##########
 room A
 ##T##
 #####
-##.#.
+###..
 #####
 ##F##
 room E
 ##U##
-#####
-#...#
-#####
+###.#
+###.#
+###.#
 ##.##
 room F
 ##.##
@@ -46,21 +47,23 @@ room F
 .###.
 #####
 #####
-solution urrrurdrldldrrdruudd
+solution llulurrrrrurdldrdruululu
 
 level deep-14
-twin T A
 eps E A
-twin U A
 eps F A 2
+twin T A
+twin U A
 room O
-#######
-#######
-#######
-#######
-#.EAy.#
-#.Fp..#
-#######
+#########
+#########
+#########
+#########
+#########
+#########
+#..EAy..#
+#.F...p.#
+#########
 room A
 #####
 ##.##
@@ -79,7 +82,7 @@ room F
 @*...
 #####
 #####
-solution rrullldddlllrullluuuldrrr
+solution ulllldddlllrullluuuldrrrrr
 
 level deep-10
 twin T A
@@ -152,27 +155,27 @@ room F
 solution druddrrurrdddddrdlulddrdlll
 
 level deep-11
-twin T A
 eps E A
-twin U A
 eps F A 2
+twin T A
+twin U A
 room O
 ######
 #..E.#
-#p##A#
+#..pA#
 #F##.#
 #....#
 ######
 room A
 ##.##
-#@..#
-#*y.#
+#.y@#
+#..*#
 #####
 ##T##
 room E
 ##.##
 #...#
-.###.
+.....
 #####
 ##U##
 room F
@@ -181,26 +184,27 @@ room F
 .#...
 ##..#
 ##.##
-solution urrllddddrdrrrruuuuruulddddrdlul
+solution lurdlldddrdrrrruuuuruulddddldrur
 
 level deep-15
-twin T A
-eps E A
-twin U A
 eps F A 2
+eps E A
+twin T A
+twin U A
 room O
-#######
-####.##
-#.F...#
-#*...E#
-#@p.A.#
-#######
-#######
+########
+########
+########
+#..F...#
+#*@...E#
+#....A.#
+#.p..###
+########
 room A
 #####
 #####
 y###T
-#####
+#...#
 ##.##
 room E
 ##.##
@@ -210,38 +214,38 @@ room E
 #####
 room F
 #####
-#...#
-.....
-#...#
+##..#
+.#...
+##..#
 ##.##
 over A 0 2 *
-solution ururrdlldrrrrrrluullllulddduurrrddl
+solution uurrurrdlldrrrrrrluulllllulddduurrrd
 
 level deep-13
 side
-twin T A
-eps E A
-twin U A
 eps F A 2
+eps E A
+twin T A
+twin U A
 room O
 #########
-#.......#
-#F..Ayp.#
-#.#######
-#.......#
+#...p...#
+#F.yA...#
+#.#####.#
 #E......#
-#.......#
-#.......#
+#...#...#
+#...#...#
+#...#...#
 #########
 room A
 ##*##
 #####
-....#
-#.T##
+..T.#
+#..##
 ##.##
 room E
 ##U##
-#####
+##.##
 .####
 #####
 #####
@@ -251,22 +255,23 @@ room F
 #@..#
 #*..#
 #####
-solution lllulldurrdluldddddddrdluld
+solution rdllulldurrdlulddddddddrdluld
 
 level deep-12
 side
-twin T A
 eps E A
-twin U A
+twin T A
 eps F A 2
+twin U A
 room O
-#######
-##...##
-#.....#
-#.....#
-#EAyp.#
-##...##
-#######
+########
+##....##
+#......#
+#......#
+#EypA..#
+##....##
+##....##
+########
 room A
 ##T##
 #####
@@ -277,7 +282,7 @@ room E
 ##.##
 ##U##
 .####
-##.##
+#####
 ##.##
 room F
 ##.##
@@ -286,31 +291,32 @@ room F
 #...#
 #####
 over A 2 2 @
-solution dlurulluldrrddlurululdddrdrrl
+solution dlurululdrrddrurullluldddrdrrl
 
 level deep-6
 side
-twin T A
-eps E A
-twin U A
 eps F A 2
+eps E A
+twin T A
+twin U A
 room O
-######
-#F.E.#
-#p##A#
-#.##.#
-#....#
-######
+#######
+#FE...#
+#p###.#
+#.###.#
+#....A#
+#.....#
+#######
 room A
 ##.##
-#@..#
-#*y.#
+#@y.#
+#*..#
 #####
 ##T##
 room E
 ##.##
 #...#
-.###.
+.....
 #####
 ##U##
 room F
@@ -319,7 +325,7 @@ room F
 .#...
 ##..#
 ##.##
-solution uuurrrrllldlddddrrruuuuruuldddddddrdlul
+solution uuurrrrrlllldlddddrrrdruuuuuruulddddddddrdlul
 
 level deep-9
 side tough
@@ -359,25 +365,26 @@ solution rdddlllluuddrrrrddddrdlulddrdlll
 
 level deep-7
 side tough
-twin T A
-eps E A
-twin U A
 eps F A 2
+eps E A
+twin T A
+twin U A
 room O
-#########
-#.......#
-#F..Ay..#
-#.#######
-#.......#
-#E...p..#
-#.......#
-#.......#
-#########
+##########
+#........#
+#F..y.A..#
+#.########
+#..####..#
+#..####..#
+#E...##..#
+#......p.#
+#........#
+##########
 room A
 ##*##
 #####
-....#
-#.T##
+.T..#
+#...#
 ##.##
 room E
 ##U##
@@ -388,10 +395,10 @@ room E
 room F
 ##.##
 #...#
-#@..#
-#*..#
+#...#
+#.@*#
 #####
-solution ulllldddurrdlllulldurrdluldddddddrdluld
+solution lllullulddduldllulldurrdluldddddddddldr
 
 level deep-8
 side tough
@@ -399,11 +406,11 @@ inf I A
 inf J A 2
 room A
 #.##@.#
-##..I##
+#...I##
 #.....J
-......A
-#p.....
-.#..y##
+...p##A
+#......
+.....y#
 ####..#
 over A 4 1 *
-solution uurrrudrrlddrudlldduuuurrdluluuulddluudlllll
+solution urudrrlllddrddruddudlldluuurrrlluurruurrddllll

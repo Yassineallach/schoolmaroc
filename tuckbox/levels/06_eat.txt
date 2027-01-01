@@ -20,14 +20,15 @@ solution rrr
 
 level swallow-12
 room O
-########
-#..##..#
-#B.##p.#
-#......#
-#......#
-#A.##y.#
-#*@##..#
-########
+#########
+#.......#
+#.......#
+#B...p..#
+#.......#
+#..###..#
+#..###y.#
+#A@###..#
+#########
 room A
 #####
 #####
@@ -38,17 +39,19 @@ room B
 #.#
 #*#
 #*#
-solution rddddluurulllluulddddrd
+over O 1 7 *
+solution rrddddluurullllluulddddrd
 
 level swallow-16
 room O
-#######
-#..#..#
-#..#..#
-#..#..#
-#.A#p.#
-#*B.y*#
-#######
+########
+####...#
+#..#...#
+#..#...#
+#..#...#
+#.A#.p.#
+#*.By.*#
+########
 room A
 #####
 #####
@@ -59,16 +62,16 @@ room B
 #.#
 ...
 ###
-solution rdlllulddrruluurddlddrrrrr
+solution dlllulddrruluurddlddrrrrrr
 
 level swallow-4
 room O
 #######
-#*.####
-#B.####
-#p.####
-#A.####
-#*.####
+#*..###
+#B..###
+#..p###
+#A..###
+#*..###
 #######
 room A
 ##*##
@@ -82,35 +85,39 @@ room B
 #####
 #####
 #####
-solution rddluuuuuluurdddddduuuuuu
+solution ddlluuuuuluurdddddduuuuuu
 
 level swallow-5
 twin T A
 room O
 ######
 #y@*p#
-#.##.#
-#A##T#
+#....#
+#A..T#
 #....#
 ######
 room A
-##.##
-#...#
-.....
-#...#
-##.##
+###.###
+###.###
+###.###
+.......
+#.....#
+#.....#
+###.###
 over O 1 1 *
-solution dddddddduuuuurrrrrddddldrrrr
+solution ddldlluurrrdddddrddlulurrrrr
 
 level swallow-13
 room O
-#######
-#*B...#
-###.###
-#.AC..#
-#p....#
-#.....#
-#######
+#########
+#*B@..###
+##...####
+####A####
+#.p..C..#
+#.......#
+#.....###
+#.....###
+#########
 room A
 #####
 #####
@@ -127,24 +134,24 @@ room C
 ###
 *##
 ###
-over O 2 1 @
-solution urdrudrruldluuuurulllrrrrrll
+solution rrdrruldluuuuurulllrrrrrlllr
 
 level swallow-17
 room O
-########
-#....p.#
-#......#
-####...#
-####...#
-#......#
-#..CBA*#
-########
+#########
+#.......#
+#...p...#
+###.....#
+###.....#
+###.....#
+#.......#
+#..CBA@*#
+#########
 room A
 #####
 #####
-#####
-#####
+#...#
+#...#
 ##.##
 room B
 ##.##
@@ -156,27 +163,27 @@ room C
 #.#
 .*#
 #*#
-over O 5 6 @
-solution ddddllldrrrrdruuuulururddlldrrl
+solution ddddlldrrrrrdruuuulururddlldrrl
 
 level swallow-11
 twin T A
 room O
 ######
 #y..p#
-#.##.#
-#A##T#
+#A..T#
 #....#
+#...*#
 ######
 room A
-##.##
-#..@#
-.....
-#...#
-##.##
-over O 1 1 *
+###.###
+###...#
+###...#
+..@....
+###...#
+###...#
+###.###
 over O 4 1 *
-solution dddddddduuuuurrrrrddddldrrrrrlllu
+solution ddlllurrrddddrrdrrrdddrrrrrrrrrdddrrr
 
 level swallow-18
 room O
@@ -197,18 +204,20 @@ solution dlddrulurrurrdldddluurddldrrdrulll
 level swallow-19
 side
 room O
-#######
-#...###
-#CA.###
-#Bp.###
-#...###
-#*.*###
-#######
+#########
+#...#####
+#C.A#####
+#B....###
+#.....###
+#...p.###
+#...#####
+#*.*#####
+#########
 room A
 ##.##
 #...#
 .....
-#...#
+#.###
 #####
 room B
 #####
@@ -220,44 +229,47 @@ room C
 #.#
 .@*
 ###
-solution ruulddrdluuulddddurdlldllurrrrulddldrrrrrr
+solution uulluurddrdlluuulddddddddlldrrrrulddldrrrrrr
 
 level swallow-8
 side
 room O
-#######
-##.BA##
-#.....#
-#.....#
-#p....#
-##...##
-#######
+#########
+###.BA###
+###...###
+###...###
+#.......#
+#.p.....#
+###...###
+###...###
+#########
 room A
 #####
-#...#
-#...#
-#.y.#
+#..##
+#..##
+#.y##
 ##.##
 room B
 ##.##
 #...#
-...@*
+@...*
 #####
 #####
+over O 5 1 *
 over O 4 1 *
-over O 3 1 *
-solution uurrruuruulddddllurdrrdldluulurrrurrdlllrrr
+solution uruurruuluurddddllurdrddrdldluuuulurrrurrdlll
 
 level swallow-20
 side
 room O
-#######
-##...##
-#.....#
-#.....#
-#...B.#
-#...pA#
-#######
+########
+#.....##
+#.....##
+#.....##
+#....p##
+#..B...#
+#..*..A#
+########
 room A
 #####
 #####
@@ -265,31 +277,32 @@ room A
 #...#
 #####
 room B
-##@##
-#.*##
+##.##
+#@*##
 ...#.
 #..##
 ##.##
-over O 5 5 *
-over O 4 5 *
-solution rrdrrullllurululddldrrrrdruuudddrullllulldrurd
+over O 6 6 *
+solution ddrrdrrullllluuldldrrrrrdruuddrulllllulddlddrulu
 
 level swallow-21
 side tough
 room O
-########
-#*@##..#
-#.B##..#
-#..##..#
-#A.##..#
-#......#
-#..p...#
-########
+##########
+#*@###...#
+#..###...#
+#AB###...#
+#..###..##
+#..###p.##
+#..###..##
+#.......##
+#.......##
+##########
 room A
 #####
-#####
-.####
-#####
+#...#
+....#
+#...#
 #####
 room B
 ##.##
@@ -297,7 +310,7 @@ room B
 *..##
 #..##
 ##.##
-solution uluuluurddldrrrddddluuurdldruuuuldddrddrrulldluuuuru
+solution ddlllluuulurruruuddddldruuuuuuldddddrddrrulldluuuuuuru
 
 level swallow-9
 side tough
@@ -319,13 +332,14 @@ solution lddrulurrdrdululldrluurdldrrrrdrrulllrrdddulldluurdrruuuur
 level swallow-22
 side tough
 room O
-#######
-###.p.#
-###.A.#
-###...#
-###*B.#
-###*y.#
-#######
+########
+####.p.#
+####.A.#
+####...#
+####...#
+####*B.#
+####*y.#
+########
 room A
 ##.##
 #...#
@@ -338,4 +352,4 @@ room B
 #@...
 ##..#
 #####
-solution rdddluldrrdllldluuuuurrululddddurdllllurrurrdlllruruuurdllluuddl
+solution drdddluldrrdllldluuuuurrululddddurdllllurrurrdlllruruuurdllluuddl

@@ -21,31 +21,33 @@ solution rrr
 level mirror-2
 flip A
 room O
-#######
-#@*.###
-#..A###
-#..y###
-#..p###
-#...###
-#######
+#########
+#*..#####
+#@..#####
+#..A#####
+#..p#####
+#..y#####
+#...#####
+#...#####
+#########
 room A
 ##.##
-#...#
+#####
 #....
 #...#
 ##.##
-solution uuuurulllrrdddllu
+solution lddruuuuuurulllldl
 
 level mirror-17
 flip A
 room O
 #########
 ######*.#
-######..#
-######.A#
-######.p#
-######.y#
-######..#
+#####...#
+#####..A#
+#####..p#
+#####..y#
+#####...#
 ######@.#
 #########
 room A
@@ -60,50 +62,51 @@ level mirror-5
 flip T
 twin T A
 room O
-#######
-#.....#
-#..yT.#
-###.###
-#..pA.#
-#.....#
-#######
+########
+##.....#
+##...T.#
+####y###
+#..Ap..#
+#......#
+#......#
+########
 room A
 #@###
 .*...
 #....
 #...#
 #.#.#
-solution uulurdrrlrdruuurulldluldddd
+solution uulurdrrldrruldluuurulldluldddd
 
 level mirror-10
 flip T
 twin T A
 room O
-########
-#.T..###
-#....###
-#......#
-#...p..#
-#...*###
-#.A.y###
-########
+#########
+#.T..####
+#....####
+#.......#
+#...p...#
+#...@...#
+#...*####
+#..Ay####
+#########
 room A
 ##.##
 #...#
 .....
 #...#
 ##.##
-over O 4 4 @
-over O 4 6 *
-solution dllldrruuuullurrrrdruuuuruuld
+over O 4 7 *
+solution ddlldruuuuullurrrrdruuuuruuld
 
 level mirror-12
 flip A
 room O
 #######
-##..*##
-##pAB##
-#....##
+#...*##
+#.p.B##
+#..A.##
 ##...##
 ##...##
 #######
@@ -119,17 +122,17 @@ room B
 .####
 #####
 #####
-solution druuuruulddddlddrulurdrullurr
+solution urrdddluuuuruulddddldrdruullurr
 
 level mirror-18
 flip A
 room O
 ########
-#..AyB.#
+#...yB.#
 #......#
 #......#
-#.p....#
-#......#
+#.A....#
+#..p...#
 #......#
 ########
 room A
@@ -144,18 +147,19 @@ room B
 ##..#
 ##..#
 ##.##
-solution uurrrrulllllluldrdluuldddrddluuu
+solution luuurrrrulllllluldrdluuldddrddluuu
 
 level mirror-11
 flip A
 room O
-#######
-#...p.#
-#.....#
-###B###
-#....*#
-#...A.#
-#######
+########
+#...p..#
+#......#
+###B####
+###.####
+#.....*#
+#...A..#
+########
 room A
 ##.##
 #...#
@@ -168,36 +172,39 @@ room B
 #..##
 #.y##
 ##.##
-solution dlddldrrrrdruuuuuluurdddddrdluld
+solution dldddldrrrrrdruuuuuluurdddddrdluld
 
 level mirror-13
 flip B
 room A
-###.###
-#*@...#
-#...p.#
-#..#..#
-#....B#
-#.....#
-###.###
+####.####
+#####*..#
+###..@..#
+#.......#
+#.......#
+#.....pB#
+###.....#
+###.....#
+####.####
 room B
 ##.##
 #.A.#
 ..y.#
 #*..#
 #####
-solution uluudrddluuuurddluuuuuruldluuurul
+solution ddllddrdluuuurddluuuuuuuuuulurdru
 
 level mirror-6
 flip A
 room O
-#######
-#.ApB.#
-#.....#
-#...###
-#.....#
-#.....#
-#######
+########
+#.ApB..#
+#......#
+#......#
+#......#
+#......#
+#..##..#
+########
 room A
 ##.##
 #####
@@ -207,8 +214,8 @@ room A
 room B
 #####
 #...#
-#.y..
-#...#
+#..y.
+#####
 #####
 solution drrulllllllllulldrrrrrrrrdrrulllll
 
@@ -217,86 +224,92 @@ side
 flip T
 twin T A
 room O
-########
-##p.A.##
-#......#
-#......#
-#......#
-#......#
-##y.T.##
-########
+#########
+##..A...#
+#.......#
+#.....###
+#...p.###
+#.....###
+#.......#
+##y...T.#
+#########
 room A
 ##.##
 ##..#
 *#..@
 ##..#
 ##.##
-solution rdrrddddlllrdllurrrrurddddrdluldddldruuuuur
+solution rddrrdlllllrdllurrrrurddddrdlulddddldruuuuuur
 
 level mirror-8
 side
 flip A
 room O
-########
-#.######
-#....p.#
-#....A.#
-#......#
-#....y.#
-######.#
-########
+#########
+######..#
+##......#
+##......#
+#.......#
+#...A...#
+#..p.y..#
+#######.#
+#########
 room A
 #####
 #####
 .....
 #.*.#
 ##@##
-solution dldrurdlldrrrdrdduulurrdrrulllluldldrrdruuu
+solution urrurdlldrrrrdrdduuulurrdrrulllluldldrrdruuuu
 
 level mirror-19
 side
 flip T
 twin T A
 room O
-#######
-##.y.##
-##A.T##
-#*...##
-##.p.##
-##...##
-#######
+#########
+####.y.##
+####..T##
+#*.....##
+####.p.##
+####A..##
+####...##
+####...##
+#########
 room A
 ##@##
 ##..#
 ##...
 #####
 ##*##
-solution uurruruudulddlurulluludrdrrlruuldurrlldluurullulu
+solution uulurddrulurruruulddruulurluurdullrrdruudllllllulu
 
 level mirror-20
 side tough
 flip A
 room O
-#######
-#....A#
-#.....#
-#....p#
-#....B#
-#.....#
-#######
+#########
+###.....#
+###....A#
+###.....#
+#......p#
+#.......#
+#.####.B#
+#.####..#
+#########
 room A
 ##.##
 #...#
 ....#
-#.**#
+#*.*#
 ##.##
 room B
 #####
-#####
-....@
+#..@#
+.....
 #.y.#
 ##.##
-solution lddruulurrrddduuurulddddlddruuuuurululdrdlldllurrr
+solution dlddruuuulurrrddduuurulddddlddruuuuuruulldrurdldllu
 
 level mirror-9
 side tough
@@ -304,31 +317,32 @@ flip B
 room A
 ###.###
 #.....#
-###.###
-#.....#
-#p...B#
+#.#.###
+###...#
+#...pB#
 #...@*#
 #######
 room B
 ##.##
-#.y##
-.*A##
 #..##
+.*y##
+#.A##
 ##.##
-solution urruuuudddddddrrdddddrdllulddddddddrddluuudrdrrlruuldlldrrr
+solution uluuuuddddddrrdddddlddrrullulddddddddrddluuudrdrrlruuldlldrrr
 
 level mirror-21
 side tough
 flip A
 room O
-########
-#..B...#
-#......#
-#....A.#
-#.######
-#......#
-#*p....#
-########
+#########
+#..B....#
+#.......#
+#.......#
+#.....A.#
+#.#######
+#......##
+#*.p...##
+#########
 room A
 ##.##
 #..##
@@ -341,4 +355,4 @@ room B
 #.y.#
 #...#
 #####
-solution uluuurrrrrdlllllldldduurrrulllluldddddddddrddluuuuuuurulldldddddd
+solution ulluuurrrrrrdllllllldldduuurrrullllulddddddddddrddluuuuuuruulddddd

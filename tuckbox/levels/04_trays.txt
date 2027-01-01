@@ -25,36 +25,36 @@ room O
 #######
 #.....#
 #.....#
-#..p..#
+#.p...#
 #.....#
-##*A..#
+##A*..#
 #######
 room A
 ....y
 .....
-.....
-....*
+.@...
+.*...
 ....y
-over O 3 5 *
-over A 4 4 @
-solution ddrrurrdllluldldrdr
+over O 2 5 *
+solution ddrrurrdlldldruulluld
 
 level tray-14
 room O
-#######
-#***..#
-#A#####
-#.....#
-#p....#
-#.....#
-#######
+########
+#***##.#
+#A####.#
+#......#
+#......#
+#p.....#
+#......#
+########
 room A
 #.y..
 #....
 #....
 #.y..
 #@...
-solution uuuuuluurrrlldddldrrrdul
+solution uuuuuuluurrrlldddldrrrdul
 
 level tray-5
 room O
@@ -63,25 +63,25 @@ room O
 #....*#
 #.....#
 #.....#
-#######
+#.....#
 #######
 room A
 .....
 ....y
 .....
-....y
-...*@
+*...y
+@....
 over O 5 1 *
-solution drrrruuuuurrdddlddlddruuulururdrd
+solution drrrruuuuurrdddlddlddruuururdullldl
 
 level tray-15
 room O
 #######
-#...*@#
-#p...A#
+#.....#
+#....A#
 #...###
-#.....#
-#.....#
+#....p#
+#*...@#
 #######
 room A
 .....
@@ -93,15 +93,15 @@ room B
 ...
 ...
 ...
-solution urrrrdrrddddrdlllllllldlulurrdrruuu
+solution lluuurrdrrddddrdllllllluldddrdllrrr
 
 level tray-7
 room O
 #######
 ####**#
-####p.#
-####.B#
-####A.#
+####.p#
+####AB#
+####..#
 ####..#
 #######
 room A
@@ -112,11 +112,11 @@ room A
 .....
 room B
 #####
-.....
-....y
-@....
 *....
-solution drddduddluuururrrrddddlddruuuurulluld
+@....
+....y
+.....
+solution dlddduudddruuuuuurrdddlddruuuuurulldl
 
 level tray-6
 room O
@@ -164,22 +164,23 @@ solution rrrrrrrddllllllllulldrrrrrrurrdldluullllull
 level tray-12
 side
 room O
-########
-#A....@#
-#......#
-#..##..#
-#..##..#
-#......#
-#p.....#
-########
+#########
+#A...@..#
+#.......#
+#..###..#
+#..###..#
+#..###..#
+#.......#
+#p......#
+#########
 room A
-....#
+*...#
 ...y#
 ....#
 ...y#
-**..#
+*...#
 over O 1 1 *
-solution uuuuuuuuurdddddrdddluuuuruululddurdrdldrurrrr
+solution uuuuuuuuuurdddddrdddluuuuuuruullrdddrdlldrurrr
 
 level tray-17
 side
@@ -232,37 +233,39 @@ solution llllllddlllluuurrrrruulddldlurdrrdruruulddldrrr
 level tray-13
 side tough
 room O
-#######
-##@p..#
-##....#
-#.....#
-##....#
-##*A..#
-#######
+########
+#..p...#
+#......#
+#......#
+#.###..#
+#.#@...#
+#.#A...#
+########
 room A
 #####
-...**
+...*.
 .....
-.....
+...*.
 .y.y.
-solution rddddlldlllldrrrurrurrdllluldldrdruururrdllldlurruuuul
+over O 3 6 *
+solution rrdddddlldlllldrrrurrurrdllldluddrrurrdllluldllurdrrrul
 
 level tray-18
 side tough
 room O
-########
-#....p.#
-#....@.#
-#......#
-#......#
-##....##
-##...A##
-########
+#########
+#.....@.#
+#...p...#
+#......##
+#......##
+#......##
+#......##
+###.A.*##
+#########
 room A
 #####
 .....
 .....
 ....*
-..yy*
-over O 5 6 *
-solution ddddldrrrrrddlllullulldrrrrddllulldrrrrrurrdulddldrlllluuuur
+yy..*
+solution ddddldrrrrrddlullulldrrrrddllulldrrrrrurrdulddldrlllluuuuuur

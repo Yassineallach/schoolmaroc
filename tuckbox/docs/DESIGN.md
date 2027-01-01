@@ -152,4 +152,4 @@ accessibility report, its achievements and what players ask about it. Nobody her
 | "All worlds", a list on the map | From one end of the map to the other is a long walk |
 | "Copy my progress" and "Paste progress" | In place of saves in a cloud, which would need a developer account. Of two results the better one stays, so pasting can never lose anything |
 
-Still different on purpose or for later: the worlds are more equal in size, the rooms smaller, there is only English, and nobody has play-tested it.
+Still different on purpose or for later: the worlds are more equal in size, there is only English, and nobody has play-tested it.

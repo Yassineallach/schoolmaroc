@@ -19,104 +19,112 @@ solution dlrrl
 
 level small-7
 room O
-########
-###C*###
-###..###
-#..B...#
-#..A...#
-###..###
-###p.###
-########
+#########
+####C*###
+####B.###
+#.....###
+#.....###
+#.p...###
+##.A..###
+##....###
+#########
 room A
 *
 room B
 .
 room C
 @
-over O 3 1 *
-solution uulurdruuulddldrdruuuul
+over O 4 1 *
+solution drrrduuuuuulddldrrduuuul
 
 level small-15
 room O
-#######
-#######
-#######
-#.....#
-#.....#
-#.pAB*#
-#######
+########
+########
+########
+#......#
+#......#
+#......#
+#.p.AB*#
+########
 room A
 .
 room B
 #####
 #...#
 @*y.#
-#...#
 #####
-over O 4 5 *
-solution urdrrrurrdllllulldlrrurdr
+#####
+over O 5 6 *
+solution urrdrrrurrdllllulldlrrurdr
 
 level small-16
 room O
-#######
-#.....#
-#..C..#
-#####*#
-#.pBA@#
-#....*#
-#######
+#########
+######.*#
+#.####..#
+#...C...#
+#......@#
+#######.#
+##.B....#
+##...p.A#
+#########
 room A
 *
 room B
 .
 room C
 .
-solution rdruruuulldlrrurddddlulrrdu
+over O 7 7 *
+solution llulrrrrruduulllulrrrrduudd
 
 level small-5
 twin T A
 room O
-#######
-#@.T.##
-#...y##
-#.....#
-#..p.B#
-#*...A#
-#######
+########
+##..T.##
+##...y##
+#......#
+#.p....#
+#@....B#
+#*....A#
+########
 room A
 *
 room B
 .
-solution urrdulullurdruluurdldlluuuul
+solution rrrrduulullurdruluurdldlllul
 
 level small-17
 room O
-#######
-##**B.#
-##....#
-#...A.#
-#.....#
-#...p.#
-#######
+########
+###**B.#
+##.....#
+#......#
+#..Ap..#
+#......#
+#......#
+########
 room A
 .
 room B
 ##.##
 #...#
 #.y*@
-#...#
+###.#
 #####
-solution uuruullllulldrrrrddrruullrrdldluul
+solution uurrullllulldrrrrdrrullddlldrdruuuul
 
 level small-12
 room O
-#######
-#..#..#
-#..#..#
-#.B.y.#
-#p.#.A#
-#..#**#
-#######
+########
+#.p.#..#
+#...#..#
+#..By..#
+#...#.A#
+#...#..#
+#...#**#
+########
 room A
 #
 room B
@@ -125,27 +133,27 @@ room B
 ...@*
 #####
 #####
-solution rurrddrulullluurdldrrruurdddddrdlllrrr
+solution rddrrddrululllddrulurrruurddddddrdlllrrr
 
 level small-6
 room O
-#######
-#*A...#
-###.###
-#.B...#
-#.....#
-#.p...#
-#######
+########
+#*A...##
+###.####
+#@B....#
+#......#
+#......#
+#.p....#
+########
 room A
 #
 room B
 #####
 #####
-*y*..
+**.y.
 #...#
 ##.##
-over O 2 1 @
-solution ulurrdruuullrrrrrldludllurdruuuururrll
+solution uuuuurrrdllurdrudrruldluuuurulrrrllrddll
 
 level small-9
 side
@@ -170,22 +178,23 @@ solution ruluurulddddllurdruuurulllldllurrrrdrrulldl
 level small-14
 side
 room O
-#######
-#..#..#
-#..#..#
-#.B.y.#
-#p.#.A#
-#@.#.*#
-#######
+########
+#...#..#
+#...#..#
+#p.By..#
+#...#.A#
+#...#..#
+#...#@*#
+########
 room A
 #
 room B
 ##.##
+#..*#
+....*
 #...#
-...**
 #####
-#####
-solution rurrddrulullluurdldrrruurdddddldruuuulllddl
+solution urrdrrddrululllddrulurrruurddddduldrruruuld
 
 level small-10
 side
@@ -210,61 +219,63 @@ solution ruluurulddddllurdruuurulllldllurrrrdrrullrddddll
 level small-11
 side tough
 room O
-#######
-#*A...#
-###.###
-#.B...#
-#.....#
-#.p...#
-#######
+#########
+#*A....*#
+####.####
+####.####
+#.B.....#
+#.......#
+#..###..#
+#.p###..#
+#########
 room A
 #
 room B
 #####
 #####
 *y...
-#...#
+#@..#
 ##.##
-over O 2 1 *
-over B 1 2 @
-solution ulurrdruuullrrrrrldludllurdruuuururrlllldllurrrlll
+solution uulurrrdruuullrrrrrldludllurdruuuuulurrrrrlllllldll
 
 level small-13
 side tough
 room O
-########
-#......#
-#..CB..#
-#..#####
-#..#####
-#......#
-#A@*..p#
-########
+#########
+#.......#
+#.....B.#
+#..####.#
+#.C.#####
+#..####.#
+#.......#
+#A@.p*..#
+#########
 room A
 .
 room B
 *
 room C
 .
-over O 1 6 *
-solution ulllluuuurrrdlulldurrdlulddlddrluurdddlrrurldlurrrdllulluurdddlr
+over O 1 7 *
+solution ulluuluuurrrrrrdlllluldddlddrluurdddlrrurldlurrrdllulluurdddlrrrll
 
 level small-18
 side tough
 room O
-########
-#@..*.C#
-#......#
-#####..#
-#####p.#
-#.AB...#
-#......#
-########
+#########
+#..@.*.C#
+#.......#
+######p.#
+######..#
+######..#
+#..AB...#
+#.......#
+#########
 room A
 *
 room B
 .
 room C
 .
-over O 6 1 *
-solution ddlllulrrdrruuurulddddlulrdruuuuurlldlrurdllulrrdrrddluuurldlulll
+over O 7 1 *
+solution ddddlllulrrdrrudlulrdruuuruulrddluuurlldlrurdllulrrdrrddluuurldlull

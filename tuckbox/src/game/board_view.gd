@@ -72,6 +72,8 @@ var _ways := PackedInt32Array()  # the boxes the player has just gone into, inne
 var _player_depth := 0  # how many rooms round the one the player is in are drawn too
 var _from := {}  # box -> Vector3 it is travelling from
 var _was_in := 0  # room the player was in before the current move
+var _left_by := -1  # the twin the view goes back out of, when a step is taken back
+var _climb_by := -1  # the twin the last _frame_between went out by
 var _climb_turned := false  # whether the last _frame_between went through a mirror
 var _crops := {}
 var _mirrors := {}  # room -> the same room seen in a mirror
@@ -292,6 +294,7 @@ func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 	_still()
 	_rewinding = true
 	_covered = _covered_now()
+	_left_by = -1
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
@@ -310,6 +313,7 @@ func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 				_doors[b] = puzzle.box_of(now.x)
 	var room_before := before[before.back().y].x
 	var cam := _frame_between(room_before, puzzle.player_room(), before, puzzle.player())
+	_left_by = _climb_by
 	_was_in = room_before
 	_happy = 0.0
 	_start_animation(time, cam, _climb_turned)
@@ -593,9 +597,23 @@ func _is_outermost(r: int) -> bool:
 ## shortest way through a room they are both in. `at` is a snapshot. In a loop there is more
 ## than one way: with `who`, only one that turns that box round as often as it has turned.
 func _frame_between(a: int, b: int, at: Array[Vector3i], who := -1) -> Vector3:
+	_climb_by = -1
+	var out := _frame_by(-1, a, b, at, who)
+	if out.z > 0.0 or who < 0:
+		return out
+	for twin in puzzle.boxes.size():  # it may have come in by a mirrored twin of the box room `a` is in
+		if puzzle.boxes[twin].kind == Puzzle.Kind.TWIN and puzzle.boxes[twin].inner == a and at[twin].x >= 0:
+			out = _frame_by(twin, a, b, at, who)
+			if out.z > 0.0:
+				_climb_by = twin
+				break
+	return out
+
+
+func _frame_by(door: int, a: int, b: int, at: Array[Vector3i], who: int) -> Vector3:
 	var out := Vector3.ZERO
 	_climb_turned = false
-	var from_a := _climb(a, at)
+	var from_a := _climb(a, at, door)
 	var from_b := _climb(b, at)
 	var least := 99
 	var turns := who >= 0 and puzzle.boxes[who].turns()
@@ -617,13 +635,14 @@ func _frame_between(a: int, b: int, at: Array[Vector3i], who := -1) -> Vector3:
 
 
 ## Where room r lies in itself, in the room its box is in, in the room round that, and so on.
-func _climb(r: int, at: Array[Vector3i]) -> Array[Dictionary]:
+## With `door` it lies in that twin first.
+func _climb(r: int, at: Array[Vector3i], door := -1) -> Array[Dictionary]:
 	var rect := Vector3(0, 0, puzzle.rooms[r].size)
 	var turned := false
 	var out: Array[Dictionary] = []
 	for i in 6:
 		out.push_back({"room": r, "rect": rect, "turned": turned})
-		var box := puzzle.box_of(r)
+		var box := door if door >= 0 and i == 0 else puzzle.box_of(r)
 		if box < 0 or at[box].x < 0:
 			break
 		var across := puzzle.rooms[r].size
@@ -1358,10 +1377,13 @@ func _draw_container(b: int, rect: Rect2, color: Color, depth: int, mirror: bool
 	if box.kind == Puzzle.Kind.TWIN:
 		# A twin is a second door into the same room: same inside, paler, double rim.
 		var veil := 0.3
+		var rim := 1.0
 		if not _ways.is_empty() and b == _ways[0] and depth == _player_depth - 1:
 			veil *= 1.0 - smoothstep(0.0, TWIN_TIME, _t)  # the player is on the way in
-		draw_rect(rect, Color(Palette.BONE, veil))
-		draw_rect(rect.grow(-s * 0.05), color, false, s * 0.03)
+		if b == _left_by and _rewinding and depth == 0:
+			rim = smoothstep(0.0, TWIN_TIME, _t)  # and here on the way back out
+		draw_rect(rect, Color(Palette.BONE, veil * rim))
+		draw_rect(rect.grow(-s * 0.05), Color(color, color.a * rim), false, s * 0.03)
 	elif box.kind == Puzzle.Kind.EPS:
 		draw_rect(rect.grow(-s * 0.02), Palette.INK, false, maxf(1.5, s * 0.04))
 		if _seen_from_outside(s):

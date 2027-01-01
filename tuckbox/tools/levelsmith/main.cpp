@@ -948,6 +948,26 @@ static bool widen(Proto& p, int r, Rng& g, int most) {
   return true;
 }
 
+// Floor behind walls that nothing stands in and nothing can get into.
+static int shutOff(const Proto& p) {
+  int out = 0;
+  for (size_t r = 0; r < p.rooms.size(); r++) {
+    const Room& R = p.rooms[r]; int n = R.n; vector<uint8_t> seen(n * n), live(n * n);
+    for (auto& q : p.pos) if (q.r == (int)r) live[q.y * n + q.x] = 1;
+    for (auto& q : p.goals) if (q.p.r == (int)r) live[q.p.y * n + q.p.x] = 1;
+    for (int i = 0; i < n * n; i++) {
+      if (seen[i] || R.wall[i]) continue;
+      vector<int> part{i}; seen[i] = 1; bool used = false;
+      for (size_t k = 0; k < part.size(); k++) {
+        int x = part[k] % n, y = part[k] / n; used |= live[part[k]] || R.edge(x, y);
+        for (int d = 0; d < 4; d++) { int u = x + DX[d], v = y + DY[d]; if (R.has(u, v) && !R.w(u, v) && !seen[v * n + u]) { seen[v * n + u] = 1; part.push_back(v * n + u); } }
+      }
+      if (!used) out += (int)part.size();
+    }
+  }
+  return out;
+}
+
 static bool plainRoom(const Room& r) {
   int x0 = 99, y0 = 99, x1 = -1, y1 = -1, k = 0;
   for (int y = 0; y < r.n; y++) for (int x = 0; x < r.n; x++) if (!isFrame(r, x, y) && !r.w(x, y)) { k++; x0 = min(x0, x); y0 = min(y0, y); x1 = max(x1, x); y1 = max(y1, y); }
@@ -976,7 +996,7 @@ static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned
   auto solid = [](const Room& r) { int k = 0; for (int y = 0; y < r.n; y++) for (int x = 0; x < r.n; x++) k += !isFrame(r, x, y) && r.w(x, y); return k; };
   auto inDoors = [&](const Proto& p) { int k = 0; for (auto& q : p.pos) { auto& R = p.rooms[q.r]; k += R.n > 1 && bare.find(R.name) == string::npos && R.edge(q.x, q.y); } return k; };
   const int blocks = solid(first.rooms[is.big]);
-  const int doored = inDoors(first);
+  const int doored = inDoors(first), shut = shutOff(first);
   const double messy = mess(first.rooms[is.big]);
   auto price = [&](const Proto& p, const Feel& f) {
     int n = (int)f.sol.size();
@@ -1025,7 +1045,7 @@ static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned
       Pos q = p.goals[i].p; fine = !p.rooms[q.r].w(q.x, q.y);
       for (size_t j = 0; j < i; j++) fine &= !(p.goals[j].p == q);
     }
-    if (!fine) continue;
+    if (!fine || shutOff(p) > shut) continue;
     Level L = p.level();
     Search quick = bfs(L, cap, true);
     if (quick.goal < 0) continue;

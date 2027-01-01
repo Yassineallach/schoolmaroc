@@ -27,45 +27,47 @@ solution rrrrrldrrr
 
 level open-5
 room O
-#######
-#.*#..#
-#AB#..#
-#.....#
-#..#..#
-#..#..#
-#######
+#########
+#*......#
+#AB#....#
+#.##....#
+#@##....#
+#.##....#
+#.#######
+#########
+#########
 room A
 #.##.#
 ######
 #....#
-#.yp.#
+#.py.#
 #...*.
 ####..
 room B
 #####.
-#...##
-#...##
-#...##
-....##
+#....#
+#....#
+#....#
+.....#
 ####.#
-over O 2 2 @
-solution uldldrrrrrrurrdllllddru
+solution urdldrrrrrurrdllllddudd
 
 level open-15
 room O
-#######
-#.....#
-#####.#
-#B@*..#
-#A..C.#
-#.....#
-#######
+########
+####...#
+###...C#
+##.....#
+#B.....#
+#A.....#
+#*.@..*#
+########
 room A
 #.####
-.....#
-#y..p#
+.y...#
 #....#
-#.....
+#....#
+#p..#.
 ####..
 room B
 ######
@@ -79,62 +81,64 @@ room C
 ####
 ####
 ####
-over O 1 3 *
-solution dllluuuuuuuddddrurrrdldlulu
+solution uuuuuuuuddddruurururrddddldll
 
 level open-6
 room O
-#######
-#.*#@.#
-#AB#..#
-#.....#
-#..#..#
-#..#..#
-#######
+########
+#AB##..#
+#..##..#
+#...#..#
+###....#
+#@.....#
+#......#
+########
 room A
 #.##.#
-######
-#....#
-#.yp.#
-#...*.
+#...##
+#..p##
+#..y##
+#*....
 ####..
 room B
 #####.
-#...##
-#...##
-#...##
-....##
+#....#
+#....#
+#....#
+.....#
 ####.#
-solution uldldrrrrrrurrdllllddrudrruu
+over O 1 1 *
+solution dldrrrrrurrdlllllllrrddrdrddll
 
 level open-7
 room O
-#######
-#@.#..#
-#..#..#
-#..#BA#
-#..#..#
-#*....#
-#######
+########
+#..#...#
+#@.#...#
+#..#BA.#
+#..#...#
+#..#...#
+#*.....#
+########
 room A
 ####..
-.p...#
+..p..#
 #....#
 #....#
-.y...#
+y....#
 ######
 room B
 ####
 ####
 ####
 .##*
-solution rdddllruuurrruulddrdllluuuul
+solution dddllruuurrruudddrdlllluuuul
 
 level open-16
 room O
 #######
-#@A...#
-#*B...#
+#@.A..#
+#*.B..#
 #######
 #######
 #######
@@ -148,46 +152,48 @@ room A
 #.####
 room B
 ..####
-#..###
-#..###
-#..###
-.####.
+#....#
+#....#
+#....#
+...##.
 ..##.#
-solution ddddddrddluuuuuuuudddllrrdlul
+solution ddddddrddluuuuuuuudddllrrdllul
 
 level open-8
 room O
-#######
-#..#*@#
-#..#..#
-#AB#..#
-#.....#
-#.....#
-#######
+#########
+#..##.@*#
+#..##...#
+#..##...#
+#AB##...#
+#.......#
+#.......#
+#####...#
+#########
 room A
 ######
 ....*#
-#.p..#
-#.y..#
-#.....
+#p..y#
+#....#
+#.##..
 ######
 room B
 ####
 ####
 ####
 .##.
-solution ldrrdruuddrrdluurdldrrdruuuru
+solution rrdruddrrdluurdldrrrrrdruuuulu
 
 level open-17
 room O
 #########
 #......B#
 #......A#
-#.......#
+#....@..#
 #...#####
-#.....y.#
+#....y..#
 #.......#
-#.....*@#
+#....*..#
 #########
 room A
 ###p
@@ -199,24 +205,25 @@ room B
 ####
 ####
 .##.
-solution udldlllddrrdrrullllulddldrrrrurrd
+solution udldlllddrdrrulllulddldrrruuluurr
 
 level open-13
 side
 room O
-#######
-#...AB#
-#....C#
-#....*#
-#....*#
-##...##
-#######
+########
+#....AB#
+#.....C#
+####...#
+####..@#
+#.....*#
+#.....*#
+########
 room A
 ####..
+#p...#
 #....#
 #....#
-#.py.#
-#....#
+#y...#
 #.####
 room B
 ..####
@@ -230,9 +237,8 @@ room C
 ####
 ####
 ###.
-over O 5 2 @
-over O 5 1 *
-solution urrdllulddduuuurrrurrrdrrrdddrdddulluldldrrrur
+over O 6 1 *
+solution dddduuuurrrurrrdrrrdddrdddullulldrurddddldrruuurd
 
 level open-18
 side
@@ -240,20 +246,20 @@ room O
 #######
 #.....#
 #..#AB#
-#..#C.#
+#..#.C#
 #..#..#
-#.@#**#
+#@.#**#
 #######
 room A
 ####.#
 #....#
-#..y.#
-#..p.#
+#...y#
+#...p#
 ......
 ..###.
 room B
 #####.
-######
+#....#
 #....#
 #....#
 .....#
@@ -263,24 +269,25 @@ room C
 ####
 ####
 ####
-solution ruulddldrrrrrrrurdlllllluuuuurddduuuldduulldddd
+solution luurddldrrrrrrurdlllllluuuuurdduulddduuullddddl
 
 level open-19
 side
 room O
-#######
-#.....#
-#.....#
-#.C#@.#
-#..#*.#
-#..#BA#
-#######
+########
+#....@##
+#.....##
+#.....##
+#..C#..#
+#...#*.#
+#...#BA#
+########
 room A
 ..####
+#p...#
 #....#
-#y..p#
 #....#
-....*#
+.y..*#
 #.####
 room B
 #.####
@@ -294,22 +301,22 @@ room C
 ####
 ####
 ####
-over O 4 5 *
-solution ulllddrdllllulldrrrrrrruuulluuuullllddrulurrurdd
+over O 5 6 *
+solution rdddllllulldrrrrrrruuulluuululllddrulurrurdduuu
 
 level open-12
 side tough
 room O
 #######
-##...##
-##...##
+##....#
+##....#
 ##yAB##
 ##...##
-#**@*##
+#**@.*#
 #######
 room A
 ####.#
-.####p
+....#p
 ######
 ######
 .#####
@@ -321,19 +328,20 @@ room B
 #...##
 #...#.
 #.####
-solution rrdddddlludrruluuldduurrdddldlruuldrd
+solution rrdddddlludrruluuldduurrdddldrllruuldrd
 
 level open-20
 side tough
 room O
-########
-#B....*#
-#A.....#
-######.#
-#......#
-#......#
-#@.....#
-########
+#########
+#B.....*#
+#A......#
+#######.#
+#.......#
+#.......#
+#.......#
+####@...#
+#########
 room A
 #.##.#
 #.y..#
@@ -349,7 +357,7 @@ room B
 #....#
 .###..
 over O 1 1 *
-solution uulurrdruuuuluurdddddddldrrrrrrurdddlddruuuuddddlllll
+solution uulurrdruuuuluurdddddddldrrrrrrrurdddlddruuuudddddlll
 
 level open-14
 side tough

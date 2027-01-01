@@ -19,17 +19,17 @@ solution uuuulll
 level carry-10
 room O
 #######
-###.###
-###.###
+#######
+#######
 #.ApyB#
-###.###
-###.###
+#######
+#######
 #######
 room A
 #####
-#...#
-#....
 #*@.#
+#....
+#...#
 #####
 room B
 #####
@@ -37,17 +37,19 @@ room B
 .....
 #####
 #####
-solution rrrurrdlllllllluldrdl
+solution rrrurrdlllllllldlurul
 
 level carry-16
 room O
-#######
-#p#...#
-#.#...#
-#*#...#
-#@#...#
-#A....#
-#######
+#########
+#.##..###
+#.##..###
+#p##..###
+#.##....#
+#A##....#
+#@##....#
+#*......#
+#########
 room A
 ##.##
 ##..#
@@ -55,23 +57,25 @@ room A
 ##..#
 ##.##
 over O 1 5 *
-solution ddddddrrrrurrdllllldluuuu
+solution ddddddrrrrrurrdlllllldluuuu
 
 level carry-11
 room O
 #######
-###.###
-###.###
-#.Ap.B#
-###.###
-###.###
+#######
+#######
+#.ApB.#
+#######
+#######
 #######
 room A
-#####
-#...#
-#....
-#...#
-#####
+#######
+#.....#
+#.....#
+#......
+#######
+#######
+#######
 room B
 #####
 #...#
@@ -82,30 +86,33 @@ solution rrrurrdllllllllulldrrrrrrr
 
 level carry-17
 room O
-######
-#.*@*#
-###A.#
-###p.#
-#....#
-######
+########
+#*.@..*#
+#.....##
+####A.##
+####p.##
+####..##
+########
+########
 room A
 ##.##
-#..##
-...#.
 #.y##
+...#.
+#..##
 ##.##
-solution uuuluurddduulllrdrddluuruuulll
+solution urululddlddruuuddlllrrdrulurlllr
 
 level carry-18
 room O
-########
-###....#
-#.p..A.#
-#......#
-#......#
-#......#
-#......#
-########
+#########
+###.....#
+###.....#
+###A.p..#
+#.......#
+#.......#
+#.......#
+#.......#
+#########
 room A
 ##.##
 #.y.#
@@ -119,17 +126,17 @@ room B
 #...#
 ##.##
 over A 2 2 *
-solution rurrddddddddrdlllluruuldrr
+solution ullddddddddrdlllluruuldrrrrr
 
 level carry-19
 room O
 #########
 ###*@...#
-###....A#
-###.....#
+####....#
+####....#
+#.....pA#
 #.......#
 #.......#
-#......p#
 #.......#
 #########
 room A
@@ -144,24 +151,24 @@ room B
 #..#*
 #..##
 #####
-solution uuuuudlurrurrdlllldruurullllll
+solution druuuudlurrurrdlllldruurullllll
 
 level carry-20
 room O
-######
-##..##
-#.p.*#
-#.A..#
-#....#
-######
+#######
+###..##
+#....*#
+#.....#
+#p...A#
+#.....#
+#######
 room A
 #####
-#####
-.y...
+#.#.#
+.@y..
 #*..#
 ##.##
-over A 1 2 @
-solution ldrrdruuuullluldldrrdruudlurrrrdlul
+solution rrrdruuuurulllluldldrrdruudlurrrrdlul
 
 level carry-21
 room O
@@ -174,29 +181,29 @@ room O
 #######
 room A
 ###.###
-##..y*#
-##....#
-##....#
-##....#
-##..B.#
+#..y@*#
+#..#..#
+#.....#
+#.....#
+#...B.#
 ###.###
 room B
 #.#
 *#.
 ###
-over A 4 1 @
-solution uuuuurrdluldddlddruuuuuulurrdrullur
+solution uuuuurrdluldddlddruuuuulurdruudlluurr
 
 level carry-23
 side
 room O
-#######
-#.pAB.#
-#.....#
-#.....#
-###.###
-###.###
-#######
+########
+#Ap.B..#
+#......#
+#......#
+#......#
+###..###
+########
+########
 room A
 #####
 #...#
@@ -209,86 +216,89 @@ room B
 *@.##
 #####
 #####
-solution drrrullllluldldrrrruuddlllddrulluldldrurdddl
+solution rdrrullllluldldrrrruuddlllddrulluldldrurdddl
 
 level carry-22
 side
 room O
-######
-#.##.#
-#.A..#
-#.p..#
-#...*#
-######
+########
+########
+######.#
+#.A....#
+#.p....#
+#......#
+####..*#
+########
 room A
 ##.##
 #.@*#
 .y...
 #####
 #####
-solution lurrrruruudldrrurrdlllruruudulldrurdduldrrur
+solution lurrrrrruruuddldrrurrdlllldlulurrurddduldrrur
 
 level carry-8
 side
 room O
 #######
-#.p.A.#
+#..A..#
 #.....#
 #.....#
+#..p..#
 #.....#
-##...##
 #######
 room A
 #######
-#.....#
-#....B#
+#.*@..#
+#..B.y#
 #......
-#....y#
-#@*...#
+#.....#
+#.....#
 #######
 room B
 #.#
-*##
+*.#
 #.#
-solution rdrrullllllddrulurrrdrrulllldlulururdldrrrdrrullllllulddld
+solution uurullllluurdldrrrdrrulllllldlulurrrurdldrrrdrrulllldluurull
 
 level carry-24
 side tough
 room O
-########
-#.p..A.#
-#......#
-####...#
-####...#
-#......#
-#......#
-########
+#########
+#..p.A..#
+#.......#
+####....#
+####....#
+####....#
+#.......#
+#.......#
+#########
 room A
 #####
 #*..#
-.B..#
+.@B.#
 #*..#
 #####
 room B
 #####
 #####
-...y.
+..y..
 #...#
 ##.##
-over A 1 2 @
-solution rrrrrurrdlllldluuurrrrrurdllldllurrrrurrddluruldl
+solution rrrrrurrdlllldluulurrrrrrurdllldllurrrrurrddluruldl
 
 level carry-7
 side tough
 room O
-########
-#......#
-#A.....#
-#......#
-#......#
-#p...###
-#....###
-########
+#########
+#.......#
+#.......#
+#A......#
+#.......#
+#p......#
+#.#####.#
+#.#####.#
+#########
 room A
 ##.##
 #@y.#
@@ -301,28 +311,30 @@ room B
 ##...
 ##.*#
 ##.##
-solution uuruulddddddddrddluuuurdluuuruulddddrdllrulddrduluu
+solution uruulddddddddrddluuuurdluuuuruuldddddrdllrulddrduluu
 
 level carry-25
 side tough
 room O
 #######
-#.p.A.#
+#.p.A@#
 #.....#
 #.....#
-#....@#
-##...##
+#.....#
+#.....#
 #######
 room A
-#######
-#*....#
-#....B#
-#......
-#....y#
-#*....#
-#######
+#########
+#*......#
+#.###..B#
+#.###...#
+#.###....
+#.###...#
+#.###.y.#
+#*......#
+#########
 room B
 #.#
-.##
+..#
 #.#
-solution rdrrulllllluurdldrlddrulurrrdrrrulllllllulddrdluluurrrrdrrrrrddd
+solution rdrrullllluluurddldrrrdrrulllllddrdlllllrrruuuuurullllrrrrrdddrrrrr

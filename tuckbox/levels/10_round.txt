@@ -45,19 +45,19 @@ room A
 #####
 room B
 ##.##
+##p##
+*#A##
 ##.##
-*#p##
-##A##
 ##.##
 over A 1 2 @
 over B 2 2 *
-solution ddddldurrdlulddddrdluldduu
+solution dddddldurrdlulddddrdluldduu
 
 level round-5
 room A
 ###.###
-#@..p.#
-#*#####
+#*@.p.#
+#.#####
 .......
 #.....#
 #...B.#
@@ -65,10 +65,10 @@ room A
 room B
 #####
 #...#
-...yA
+..y.A
 #####
 ##.##
-solution lllddllulldrrrrlulllullurddll
+solution lllddllulldrrrrlullluudllurddl
 
 level round-6
 room A
@@ -83,14 +83,14 @@ room B
 #####
 #...#
 Apy.#
-#.@.#
+##@##
 ##*##
 solution llrrurrdulldrurdddldrrurrdlllrrd
 
 level round-17
 room A
 ##.##
-#.@*#
+#..*#
 #p.B.
 #...#
 ##.##
@@ -102,28 +102,31 @@ room B
 #####
 room C
 ##.##
-#...#
-.A...
+#A..#
+.....
 #...#
 ##.##
-solution rdddullddruuuurullrdluuudrullur
+over A 3 2 @
+solution rdddllddruuuurullrdluuudrullurdr
 
 level round-7
 room A
-###*###
-#.....#
-#....B#
-#....p.
-#....y#
-##....#
-#######
+####*####
+##......#
+#####...#
+###....y#
+###......
+###.p...#
+###....B#
+###.....#
+#########
 room B
 #####
 #.A.#
 *@...
 #...#
 #####
-solution luurdldrlddrulurrrrurlddrulurrrdrrull
+solution rrddruulurluurdldrrrrurlddrulurrrdrrull
 
 level round-8
 room A
@@ -142,11 +145,13 @@ solution ddddrrrrdrrrrrrurrdlllruruudulldrdrruru
 
 level round-11
 room A
-##.##
-#.y.#
-**p.#
-#.B.#
-##.##
+###*###
+#...###
+#..p###
+*..y###
+#..B###
+#...###
+###@###
 room B
 #####
 #...#
@@ -155,38 +160,40 @@ room B
 ##.##
 room C
 ##.##
+#.A##
+#..##
+#..##
 ##.##
-##.##
-##A##
-##.##
-over A 2 2 @
-solution uuuuuurddduuuuddddduuuuuuuruldddduuurul
+solution ldddruuuuuudlddruuuuuuruldddduuuuuuuuuulu
 
 level round-12
 side
 room A
-##.##
-#...#
-.yB..
-#####
-##*##
+###@###
+#.....#
+#.....#
+.y.B...
+#######
+#######
+###*###
 room B
 #####
 #.p*#
 ....#
 #.A*#
 #####
-over A 2 2 @
-solution dlllrrrrrdrrrrrrurrdlllruruudulldrdrruruuddd
+solution dlllrrrrrrdrrrrrrurrdlllruurruudullddrulurdrd
 
 level round-14
 side
 room A
-##.##
-#...#
-*.p.#
-#.B.#
-##.##
+###.###
+###p..#
+###...#
+*##...#
+###B..#
+###...#
+###.###
 room B
 #####
 #...#
@@ -194,12 +201,12 @@ room B
 #C..#
 ##.##
 room C
-##@##
-##*##
 ##y##
-##A##
-##.##
-solution uuuuuurddduuuuddddduuuuuuuruldddduuuruulddddd
+##A.#
+##..#
+##@.#
+##*##
+solution rddddluuuuuudrddluuuuuuruldddduuuruuldddddddd
 
 level round-18
 side
@@ -261,15 +268,15 @@ side tough
 room A
 #######
 #.....#
-#.....#
+#..p..#
 .......
 #.....#
-#.Bpy.#
+#.B.y.#
 ###.###
 room B
 #####
-#..*#
-#A.*.
+#A.*#
+#..*.
 #..@#
 #####
-solution ulldrurdurrdluurrrdluuuluururdlldrrdrudllddrullluldddduuurrrrdlrdluuuulurrrrrddr
+solution ddlldrurdurrdluurrrdluuluururdlldrrdrudllddrullluldddduuurrrrdlrdluuuulurrrrrddr

@@ -19,20 +19,22 @@ solution lllluldrdl
 
 level swap-5
 room A
-#######
-#.....#
-#.....#
-#p..yAB
-#.....#
-##....#
-#######
+#########
+#####...#
+###.....#
+###.p...#
+###..y.AB
+###.....#
+#.......#
+#...#...#
+#########
 room B
 ##.##
 #####
 @*.#*
 #####
 ##.##
-solution urrrrdulldrrlddrulurrrr
+solution rrrdullldrrrlddrulurrrr
 
 level swap-14
 room A
@@ -55,61 +57,65 @@ solution urrrulldluuulurddurrurrdr
 
 level swap-6
 room A
-###.###
-#.p.B.#
-#.....#
-###.###
-#..A..#
-#..y..#
-###.###
+####.####
+#..p.B..#
+#.......#
+#.....###
+####..###
+#.....###
+#.......#
+#...A...#
+####y####
 room B
 ##@##
 ##*##
-.#*#.
-#####
+.#.#.
+##*##
 ##.##
-solution rdrruldlddrdlulddddddulldrurdddu
+solution rdrruldluuurdluruuldddulldrurddddd
 
 level swap-15
 room A
-###.###
-#.....#
-#....A#
-......B
-#....p#
-##....#
-###.###
+####.####
+##......#
+##......#
+##.....p#
+.#......B
+####...A#
+####....#
+####....#
+####.####
 room B
-##.##
-#.C##
-...##
-#**##
+##*##
+#.*##
+.C.##
+#..##
 ##.##
 room C
 #####
 #####
-@###.
-#####
+@#.#.
 ##.##
-solution urrrudlllluurdldrrrurudldlrr
+##.##
+solution drrurddullllddrulurrrdrduulur
 
 level swap-16
 twin T A
 room A
 #######
-#..p.*#
-#....@#
+#...@*#
+#.p...#
 #####..
 #.....#
 #..A.T#
 ###B###
 room B
 ##.##
-#...#
+##..#
 #...#
 #*y.#
 #####
-solution rrdddlldddrddluuuuruldluurulllrrrruu
+solution rrrddlldddrddluuuuruldluurulllrrrruulu
 
 level swap-7
 room A
@@ -133,18 +139,20 @@ solution rrrrrrrudrrurrduludldrurdduullluldrd
 level swap-8
 side
 room A
-#######
-##...##
-#.....#
-BAp....
-#.....#
-##...##
-###.###
+#########
+#.###...#
+#.###...#
+#..##...#
+*.B.A..p.
+#..###..#
+#.####..#
+#.####..#
+####.####
 room B
 ##.##
 ##C.#
-.#...
-##*@#
+.#*@.
+##..#
 ##.##
 room C
 #####
@@ -152,51 +160,54 @@ room C
 #...#
 #...#
 ##.##
-over A 0 3 *
-solution llldluuuuruulddddudrddlld
+solution rrlllllldluuuuruulddddudrddll
 
 level swap-9
 side
 room A
-#######
-#.....#
-#.....#
-BAp#..#
-#.....#
-#.....#
-#######
+#########
+##.....##
+##....###
+#.....###
+BAp...###
+#.....###
+#.....###
+#.....###
+#########
 room B
-##@##
+##.##
 #...#
-#....
-#####
+#...@
+###.#
 ##*##
-solution lllulldrrrrurdllrrdrdluuldd
+solution lllulldrrrrrlllurdrdlldluurul
 
 level swap-12
 side
 room A
-#######
-#.....#
-#.....#
-BAp#..#
-#.....#
-#.....#
-#######
+#########
+#......##
+#......##
+#....####
+BA.p.####
+#.....###
+#.....###
+#......##
+#########
 room B
 ##*##
 #.@.#
 #....
 #####
 ##.##
-solution lllulldrrrrdrullrrurulddlurullul
+solution llllulldrrrrurdllrdurrdlulddrdllul
 
 level swap-10
 side tough
 twin T A
 room A
 ###.###
-##*@*.#
+##*.@*#
 #..p..#
 .......
 #.....#
@@ -208,7 +219,7 @@ room B
 #.yT.
 #####
 ##.##
-solution dddddldrurddldrrrrdruudrrrrr
+solution dddddldrurddldrrrrdruudrrrrrr
 
 level swap-11
 side tough
@@ -233,25 +244,25 @@ solution rrrrrrudrrurrduludldrurdduullluldrdlllrrr
 level swap-13
 side tough
 room A
-###B###
-#..A..#
-#.....#
-#####.#
-#..p..#
-#.....#
-#######
+####@####
+####.BA.#
+####....#
+#..###..#
+#..###..#
+#.......#
+####....#
+####.p..#
+#########
 room B
 #####
 #####
-#*C.#
-#...#
-##.##
+#.**#
+#..##
+##C##
 room C
 #####
 #...#
 .....
-#...#
+#.###
 #####
-over A 3 0 @
-over B 2 2 *
-solution rruuulluurulddddllurdruuurullrdduullulldrrrld
+solution uuruuuruldlluuulurddddrruldluuulurrldduurrurrdlllrd

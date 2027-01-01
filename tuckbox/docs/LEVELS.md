@@ -48,6 +48,7 @@ ignored.
 
     g++ -O2 -std=c++20 -pthread -o levelsmith tools/levelsmith/main.cpp
     ./levelsmith check levels/*.txt          # length, and which rules each level cannot do without
+    ./levelsmith loosen levels/06_eat.txt 20 1   # rewrite the file with roomier, kinder levels, 20 seconds each; see PUZZLES.md
     ./levelsmith make tools/levelsmith/recipes.txt eat-b 10 60 1 > candidates.txt
 
 One name under `need` is an idea and not a rule: `swap` means that a room holding itself stops doing so and

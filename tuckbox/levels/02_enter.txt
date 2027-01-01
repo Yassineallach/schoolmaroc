@@ -19,137 +19,145 @@ solution rrrrrr
 
 level enter-6
 room O
-########
-#.*#####
-#A.#####
-#p.#####
-#y.#####
-#y.#####
-#..#####
-########
+##########
+#.*#######
+#A.#######
+#..#######
+#y.#######
+#p.#######
+#..#######
+#y.#######
+#..#######
+##########
 room A
 ##.##
 #..*#
 #..@.
 #...#
 ##.##
-solution rdddluuuuuuluurldrrrl
+solution rdddluuuuuuuuluurldrrrl
 
 level enter-16
 room O
-######
-#....#
-#pAy.#
-#.####
-#....#
-######
+#######
+#.....#
+#pAy..#
+#.#####
+#....##
+#....##
+#######
 room A
 ##.##
-#*@.#
+#..@#
 #...#
-#...#
+#..*#
 #####
-solution urrrdlulldurrdlulddddrddlurul
+solution urrrdlulldurrdlulddddddldruur
 
 level enter-17
 room O
 ########
 #..Ap..#
 #......#
-#......#
-########
-########
-########
+##.....#
+##.....#
+###....#
+#####..#
 ########
 room A
 #####
-#...#
-.yy..
 #.*.#
+y.y..
+#...#
 ##*##
 over A 2 2 @
-solution dluuruuldrrrdllurrrrrurd
+solution dluuruulddurrrdllurrrrrdru
 
 level enter-10
 room O
 #######
 #.A.y.#
+#.....#
+#.....#
 #..p..#
-###.###
-#@....#
-#*.y..#
+#*y@..#
 #######
 room A
 ###.###
-##....#
-##....#
-.#.....
-##....#
-##...*#
+#.....#
+#.....#
+.......
+#.....#
+#*....#
 ###.###
-solution rrulllllulddldrlddrrddrdllul
+solution uurrulllllulddrdlllrddrrdddlr
 
 level enter-18
 room O
-#######
-##.A.##
-##.y.##
-#.p.y##
-##...##
-##...##
-#######
+########
+###.A.##
+#.y..y##
+#p....##
+#......#
+#.....##
+#...####
+########
 room A
 ##.##
 #*@*#
 ....#
 #...#
 ##.##
-solution ruuulurlllrdddruuuuruldluru
+solution urrurlddrulurrlddruuulurdrulu
 
 level enter-12
 room O
-########
-#.....@#
-#.....p#
-#..##..#
-#..##..#
-#..##.A#
-#..##..#
-########
+#########
+#.......#
+#.......#
+#......p#
+#.......#
+#######A#
+#..####.#
+#.......#
+#########
 room A
 ##.##
 #**.#
 #yy.#
 #...#
 ##.##
-solution dddddrddludluruuuluurddduuuuu
+over O 7 5 @
+solution dddddrddludluruuuuuluurddddduu
 
 level enter-11
 room O
-######
-#.A..#
-##y.##
-##..##
-#.p..#
-######
+#######
+#.....#
+##A..##
+##y..##
+##p..##
+##...##
+#######
 room A
 ##.##
 #..##
 @*.##
 #..##
 ##.##
-solution uuuulullrdruuluurddduulllrlddrulurr
+solution uuuulullrrdruuluurddduulllrlddrulurr
 
 level enter-19
 room O
-########
-#..y..*#
-#..p...#
-#......#
-#.....*#
-###y.###
-###A.###
-########
+#########
+#...y..*#
+#.......#
+#.......#
+#...p...#
+#.......#
+####y..*#
+####A####
+#########
 room A
 ###@###
 #.....#
@@ -158,97 +166,103 @@ room A
 #.....#
 #######
 #######
-solution dddddrddluuuuuuluurrrllddldrrrldld
+solution ddddrddluuuuuuulurrllurrrddddldrlld
 
 level enter-8
 side
 room O
-######
-#....#
-##y.##
-##A.##
-#.p..#
-######
+########
+###...##
+###...##
+###y..##
+###...##
+###A...#
+##.p...#
+########
 room A
 ##.##
 #..##
 @*.##
 #..##
 ##.##
-solution ruuulddddldllrurddlddruuuuldruluurddldrr
+solution uruuuldddddldllrurddlddruuuuldruruulddldrrr
 
 level enter-20
 side
 room O
-#######
-#...A.#
-#y....#
-#.....#
-#y....#
-#...p.#
-#######
+########
+#....A.#
+#y.....#
+#......#
+#....p.#
+#y.....#
+#......#
+########
 room A
 ##.##
 #...#
 ....#
 #*@*#
 ##.##
-solution uuurulllddluuuruldddrdddluuuuuruulldrurdld
+solution uurullllddluuuruldddrddddluuuuuuruulldrurdld
 
 level enter-22
 side
 room O
-########
-#...#..#
-#...#..#
-#...#y.#
-#...#y.#
-#...#..#
-#...pA.#
-########
+#########
+#....#..#
+#....#..#
+#....#y.#
+#....#..#
+#...##y.#
+#...##..#
+#....pA.#
+#########
 room A
 ##.##
-#@.##
-.*.##
+#..##
+@.*##
 #*.##
 ##.##
-solution ruruuulddrddddlllllulldrrrrrluruulddrddldllllulldrrrrrlurddl
+solution ruuruuuldddrddddllllllulldrrrrrrluruulddrddldlllllulldrrrrrrrl
 
 level enter-21
 side tough
 room O
-######
-#....#
-##yA.#
-##...#
-#...p#
-######
+#######
+#.p...#
+##y...#
+##....#
+##..A.#
+#.....#
+#######
 room A
 ##.##
 #..##
 ...##
 #*@##
 ##.##
-solution ulurulddluuulullrdruuluurddduulllrlddrulurrldruuuuldrd
+solution drrrddlluulddddldllrrurddlddruuuurululddldrrrlurddldrd
 
 level enter-23
 side tough
 room O
-########
-#*.....#
-#*....y#
-#.....A#
-#.....p#
-#......#
-##....##
-########
+#########
+#*...*..#
+#.......#
+#......y#
+#......A#
+#......p#
+#.......#
+###...###
+#########
 room A
 ##.##
-#@y.#
-....#
+#.y.#
+@...#
 #...#
 ##.##
-solution luuurdddduldrrdrrullllurddrdllllldlurulddluuuruulrdlrrrrddddl
+solution luuurdddduldrrdrrullllurddrdllllldlurulddluuuuruulldrrdrurddddr
 
 level enter-24
 side tough

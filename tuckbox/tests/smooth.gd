@@ -113,6 +113,8 @@ func _compare(what: String, a: Image, b: Image, levels: Array[Dictionary], move:
 		if cuts.get(i, false):
 			continue
 		var part := Rect2i(Vector2i(boards[i].position), Vector2i.ONE * SIDE)
+		if boards[i]._left_by >= 0 and boards[i]._rewinding:
+			part = part.grow(-SIDE / 8)  # back out by a twin: round the room lies something else there
 		var off: float = a.get_region(part).compute_image_metrics(b.get_region(part), false).mean
 		_ran += 1
 		if off > TOO_MUCH:

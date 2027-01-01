@@ -43,13 +43,15 @@ solution rdddddllllllrrrrrr
 level long-7
 twin T A
 room O
-#######
-#..p..#
-#.....#
-#.....#
-#..T..#
-#..A..#
-#######
+#########
+#.....###
+#....T###
+#..p..###
+#.....###
+#.....###
+#.....###
+#..A..###
+#########
 room A
 =======
 =======
@@ -58,25 +60,25 @@ room A
 #######
 =======
 =======
-solution ddldrrurdldrrrrrrrrrlrrr
+solution uurrdddddldrrrrrrrrrlrrr
 
 level long-5
 room O
 #########
-####.####
-####.####
-####.####
-#*B...pA#
-####.####
-####.####
-####.####
+#########
+#########
+#########
+#*.BpA.*#
+#########
+#########
+#########
 #########
 room A
 =======
 #######
-#....##
-...y.##
-#....##
+#.....#
+.y....#
+#######
 #######
 =======
 room B
@@ -87,18 +89,19 @@ room B
 =#...#=
 =#*@.#=
 =#####=
-over O 7 4 *
-solution rrurrrdlllllllllllulddrdl
+solution rrrrurrdllllllllllulddrdl
 
 level long-10
 room O
-#######
-#.....#
-#..#B.#
-#..#p.#
-#..#A.#
-#..#**#
-#######
+#########
+#.......#
+#.......#
+#.....B.#
+#.####..#
+#.####..#
+#.####p.#
+######A*#
+#########
 room A
 =======
 ###.###
@@ -109,43 +112,46 @@ room A
 =======
 room B
 =##.##=
+=###.#=
 =#...#=
+=..y.#=
 =#...#=
-=.y..#=
-=#...#=
-=#...#=
+=###.#=
 =##.##=
-solution ruuldddddldrrrrrrurrdllll
+over O 6 7 *
+solution uuruulddddddldrrrrrrurrdllll
 
 level long-17
 room O
-#######
-#.....#
-#.....#
-#.p..A#
-#.....#
-##...##
-#######
+########
+#.....##
+#......#
+#......#
+#p....A#
+#......#
+#.....##
+########
 room A
 =======
 =======
 ###*###
-..yy##.
+.y.y##.
 ###*###
 =======
 =======
-over A 3 3 @
-solution urrrdddlllldlulurrurdldrrrr
+over A 1 3 @
+solution urrrrrdddlllldlulurrurdldrr
 
 level long-8
 room O
-#######
-#.A.p.#
-#.....#
-#..B.*#
-#...###
-#...###
-#######
+########
+#..p.A.#
+#......#
+#....B.#
+#......#
+#.....*#
+###..###
+########
 room A
 ==###==
 ==###==
@@ -161,17 +167,19 @@ room B
 ##.##
 =====
 over B 2 2 @
-solution dlldrurdduurdlldluulurrrrrrdduu
+solution rrddddduurdlldluulurrrrrrdduuuu
 
 level long-18
 room O
-#######
-#....##
-##...##
-##.p.##
-##.B.##
-##@A..#
-#######
+#########
+###...###
+###...###
+###..B###
+###..p###
+##...A###
+##....###
+##...@*##
+#########
 room A
 ==#.#==
 ==#.#==
@@ -186,48 +194,47 @@ room B
 ...#*
 ##y##
 =====
-over O 3 5 *
-solution ldrrrrdulllldruurddddddlllrrrlulld
+solution luurdddlddrlurrrdullldrluurdldrrrll
 
 level long-6
 room O
 #########
-####.####
-####.####
-####.####
-#*BA..p.#
-####.####
-####.####
-####.####
+#########
+#########
+#########
+#*B.Ap.*#
+#########
+#########
+#########
 #########
 room A
 =======
 #######
 #....##
-...y.##
+.y...##
 #....##
 #######
 =======
 room B
 =#####=
-=#...#=
-=#...#=
-=#....=
-=#@..#=
 =#*..#=
+=#@..#=
+=#....=
+=#...#=
+=#...#=
 =#####=
-over O 2 4 *
-solution lllllluldldrrrurrrdllllldrulurrllld
+solution lllllulldrrrrrrrrrrurrdllllllllllldluu
 
 level long-9
 room O
-#######
-#.A.p.#
-#.....#
-#....*#
-#..B###
-#...###
-#######
+########
+#..A...#
+#......#
+#......#
+#....p*#
+#.B..###
+#....###
+########
 room A
 ==###==
 ==###==
@@ -240,10 +247,9 @@ room B
 =====
 ##*##
 ..y##
-##.##
+##@##
 =====
-over B 2 2 @
-solution ddllddrulururdduurdlldluulurrrrrrdduu
+solution lddllulurrrurdduurdlldluuulurrrrrrddduu
 
 level long-14
 side
@@ -252,45 +258,46 @@ room O
 ####.####
 ####.####
 ####.####
-#*p.AB.*#
-####.####
-####.####
-####.####
+#*pA..B*#
+#########
+#########
+#########
 #########
 room A
 =======
 ###.###
+#*....#
+#......
 #..y..#
-#....*@
-#.....#
-###.###
+###@###
 =======
 room B
 =#####=
-=#...#=
+=#.###=
 =#...#=
 =....#=
 =#...#=
 =#...#=
 =#####=
-solution rrrrrrurdrdllllluuurddlurulruuldrdllllllll
+solution rrrrrrdruuuurrrrlllulllruudrdllllllllldlld
 
 level long-12
 side
 room O
-########
-#......#
-#...p..#
-#......#
-####.###
-#...A.@#
-#.....*#
-########
+#########
+#.#...###
+#.#...#.#
+#.#...#.#
+#.....#.#
+#.......#
+#.......#
+#.p...A*#
+#########
 room A
 =======
 =======
 ###*###
-.y...B.
+..y..B.
 #######
 =======
 =======
@@ -300,15 +307,16 @@ room B
 =..#=
 =#.#=
 =#.#=
-solution dddddrrrlllllllulldrrrrurddduuuldrlurdddduuuu
+over O 6 7 @
+solution urrrrddrrrlllllllulldrrrurddduuuldrlurddddull
 
 level long-13
 side
 room O
 #######
+#..p..#
 #.....#
-#.A.p.#
-#.....#
+#..A..#
 ###.###
 ###.###
 #######
@@ -316,19 +324,19 @@ room A
 =======
 =======
 ###@###
-.y.*.y.
+..y*y..
 ###*###
 =======
 =======
-solution ulldddrrrllluurdulldrrurddlllrrruuldurrdlulddd
+solution rddlulddrrrllluurdulldrrurddlllrrruuldurrdlulddd
 
 level long-15
 side tough
 room O
 #######
 #....@#
-#.A.p.#
 #.....#
+#..A.p#
 ###.###
 ###.###
 #######
@@ -336,11 +344,11 @@ room A
 =======
 =======
 ###*###
-.y...y.
+..y.y..
 ###*###
 =======
 =======
-solution ulldddrrrllluurdulldrrurddllllurrdluldulldrurdduuurr
+solution llulddrrrllluurdulldrrurddllllurrdluldulldrurdduuurr
 
 level long-16
 side tough
@@ -350,7 +358,7 @@ room O
 #.A#B.#
 #..p..#
 #..#..#
-#.@#*.#
+#@.#*.#
 #######
 room A
 =======
@@ -366,7 +374,7 @@ room B
 =.#*=
 =###=
 =###=
-solution rruuldddullluurddldrrrrudddulurluurdldrrrurddddlllrrruuullldd
+solution rruuldddullluurddldrrrrudddulurluurdldrrrurddddlllrrruuulllddl
 
 level long-19
 side tough

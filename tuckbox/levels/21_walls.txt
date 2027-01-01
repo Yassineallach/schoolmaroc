@@ -26,44 +26,45 @@ solution duuuldrdddlddruuuuudluu
 
 level walls-9
 room O
-######
-#.p.##
-##w.##
-##y.##
-##...#
-######
-over O 2 2 @
-over O 2 3 *
-solution rdlurdddluruuldrddluruuld
+########
+#.p.####
+#w..####
+#...####
+##y.@###
+##...###
+##..*###
+########
+solution dldrrddluulururddddldruur
 
 level walls-16
 room O
-#######
-#.....#
-#...pA#
-#....@#
-#...yw#
-###.###
-#######
+########
+###....#
+#......#
+#.....p#
+#...@.A#
+#...y.w#
+########
+########
 room A
 #####
 #####
 #...#
-#####
+#...#
 ##*##
-over O 5 4 *
-solution drdlurdllurllldrrruuurdd
+over O 6 5 *
+solution lddruldlulldrrruuurddldlu
 
 level walls-5
 room O
 #########
+#########
+#########
+#########
+#.zwpA@*#
 ####.####
-####.####
-####.####
-#.zwp*A*#
-####.####
-####.####
-####.####
+##.....##
+##.....##
 #########
 room A
 #####
@@ -71,63 +72,67 @@ room A
 .....
 #...#
 ##.##
-over O 6 4 @
+over O 5 4 *
 solution lrrrrrdruuldlllllllrrrrrrrll
 
 level walls-11
 room O
-#######
-#..A**#
-#.zwp.#
-#######
-#######
-#######
-#######
+########
+#..pA**#
+#..zw..#
+########
+########
+########
+########
+########
 room A
 #####
 #..##
 #..#@
 #..##
 #####
-solution uldllurdrrrulldllurdlrurdrrul
+solution drrulldruldrrulldllurrdllrrurdrrul
 
 level walls-17
 room O
-#######
-#*p.w.#
-#..y..#
-####..#
-#@....#
-#.....#
-#######
-solution drurrddlululdrrrullldrrddlll
+########
+#*.....#
+#.y.w..#
+####...#
+####..p#
+#.@....#
+#......#
+########
+solution uullullldrrrdrurullllrrddddll
 
 level walls-18
 room O
-#######
-#*...@#
-#A....#
-#p..###
-#w....#
-#.....#
-#######
+########
+#*.....#
+#.....p#
+#@.....#
+#......#
+#A.##..#
+#.w##..#
+########
 room A
 ##.##
-##.##
-##.##
-##y##
+#.y.#
 ##*##
-solution ruulddddduuuurdddlurdluuururrr
+##.##
+##.##
+solution ddllllddluruuldduurddludruluud
 
 level walls-19
 room O
-#######
-#@...##
-##p..##
-##A..##
-##y..##
-#.w..##
-#######
+########
+#@...###
+##p..###
+##A..###
+##...###
+##y..###
+#.w..###
+########
 room A
 #####
 #*..#
@@ -135,116 +140,123 @@ room A
 #...#
 ##.##
 over O 2 2 *
-solution drddlrruldurulddluuuuurulddddruull
+solution ddrddlrruldurulddluuuuuurulddddruull
 
 level walls-20
 side
 room O
-########
-#####..#
-#####*p#
-#####.y#
-#####.w#
-#####A.#
-#####..#
-########
+##########
+#######.p#
+#######*y#
+#######.*#
+#######..#
+#######A.#
+#######..#
+#######.w#
+######...#
+##########
 room A
 #####
 #####
-.###.
-#####
+.#.#.
 ##@##
-over O 6 2 *
-solution lddrddluruuldurdluuurdlddruluurdlddrudddluuuu
+##.##
+solution ddlddrdduulurulduuurdlddruluurdlddrdddluuuuuu
 
 level walls-15
 side
 room O
-#######
-#.....#
-#w...A#
-#.....#
-#....*#
-#..p.@#
-#######
+########
+#......#
+#w....A#
+#......#
+#.....*#
+#......#
+#..p..@#
+########
 room A
 ##.##
-##.##
-##y##
 ##*##
+##y##
 ##.##
-solution uuullurdddldrrrurdluuuurdddduuulddruluurddlddr
+##.##
+solution uuuullrrrdrulurrduldruldddruuudddluurduuldddddr
 
 level walls-13
 side
 room O
-#######
-#.A..*#
-#.....#
-#.p...#
-#.....#
-#.w..##
-#######
+########
+#..A..*#
+#......#
+#......#
+#..p...#
+#......#
+#..w..##
+########
 room A
 ##.##
 #...#
-*@.y.
+*..@y
 #####
 #####
-solution dduuruldluurldruldrrrullrrdllurddluurrrrurrdll
+solution dduuurulldluruldrrrullrrdllurddluurrrrrurrdllrr
 
 level walls-21
 side tough
 room O
-#######
-###..*#
-#.w...#
-#....A#
-#....y#
-###.p.#
-#######
+########
+#.....*#
+#.w....#
+#.....A#
+#.p...y#
+#......#
+#.######
+########
 room A
 ##.##
 #...#
 ###.#
 #*@.#
 ##.##
-solution uuullrdrulurdrulddddruudluuruldddldrurdluuurddrddldduuuu
+solution uruuldlurrrrdrulddddruudluuruldddldrurdluuurddrddldduuuu
 
 level walls-22
 side tough
 room O
-#######
-####*w#
-####.y#
-####.A#
-####.p#
-####@.#
-#######
+#########
+######*w#
+######..#
+######.y#
+######.A#
+######.p#
+######..#
+######@.#
+#########
 room A
 ##.##
 #...#
 .....
 #####
 #####
-over O 5 3 *
-solution uluurdlurddludddruluurddduulddruulurrurrdlllruruuddludddruld
+over O 7 4 *
+solution uuluurdlurddludddrdluuurddduulddruuulurrurrdlllruruuddluddddd
 
 level walls-14
 side tough
 room O
-#######
-#*....#
-#.#...#
-#.#...#
-#w#A.p#
-#.#...#
-#######
+########
+#*.....#
+#.##...#
+#w##..p#
+#..#A..#
+#..#...#
+#..#...#
+########
 room A
 ##.##
 ##.@#
 .#...
 ##y.#
 ##.##
-over O 1 4 *
-solution dlluuuuuruulddduurrrlllldldddduuuuuruldrrrrrddlurullllulddddduuuruu
+over O 1 3 *
+solution ddlluuuuuruulddduurrrllllldlddduuuuruldrrrrrrddlurullllluldddduuruu

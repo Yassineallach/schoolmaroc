@@ -65,24 +65,26 @@ Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original
 
 ## Same ruler on both games
 
-Measured 29 December 2026 on 0.14.0. The original's side is 13 of its boards, rebuilt privately from pictures its developer
+Measured 29 December 2026 on 0.14.0, and 1 January 2027 on 0.20.0. The original's side is 13 of its boards, rebuilt privately from pictures its developer
 published, whose every position could be searched. They are mostly from its early worlds, so this is a small sample.
 All figures are medians along a shortest solution.
 
-| | 13 original boards | Boxwards 0.14.0, all 414 |
-|---|---|---|
-| Moves | 35 | 33 |
-| Share of moves that push something | 35% | 38% |
-| Switches from one box to another | 3 | 3 |
-| Times the player goes into or out of a box | 2 | 3 |
-| Different rules met | 5 | 6 |
-| Boxes, the player included, and goals | 6 and 3 | 6 and 3 |
-| Positions that can be reached | 6,900 | 6,300 |
-| Positions from which the level is lost | 58% | 68% |
-| Floor of the biggest room | 29 squares | 22 squares |
+| | 13 original boards | 0.14.0, all 414 | 0.20.0, all 423 |
+|---|---|---|---|
+| Moves | 35 | 33 | 37 |
+| Share of moves that push something | 35% | 38% | not measured again |
+| Switches from one box to another | 3 | 3 | not measured again |
+| Times the player goes into or out of a box | 2 | 3 | not measured again |
+| Different rules met | 5 | 6 | not measured again |
+| Boxes, the player included, and goals | 6 and 3 | 6 and 3 | the same pieces |
+| Positions that can be reached | 6,900 | 6,300 | 10,600 |
+| Positions from which the level is lost | 58% | 68% | 56% |
+| Floor of the biggest room | 29 squares | 22 squares | 29 squares |
 
-So the levels are alike in size, length and make-up. Ours are a little tighter, and a wrong move costs more often. Half of our
-levels share the outline of their biggest room with another level in the same world, because each find is also made into a twist.
+Until 0.19.0 ours were tighter, and a wrong move cost more often. In 0.20.0 most levels were loosened, see "Loosening" below.
+Steps of the solution beside which a wrong one loses the level went from 1,283 in all to 757, and 162 levels now have none, where 69 had.
+Still harsher than the rest: Round trip and Hard nuts (77 and 76% lost), Swap shop (78%) and Together (70%). Before 0.20.0, half of our
+levels shared the outline of their biggest room with another level in the same world, because each find is also made into a twist.
 
 Since 0.15.0 there is also an ending that opens the last three worlds, a speed setting, nine levels in three other drawing
 styles and a way to make and send puzzles. What the original has and we still do not, apart from languages: cloud saves, and worlds
@@ -120,6 +122,19 @@ So a long solution is a weak sign of difficulty. Having to go back and forth bet
    Lost and found is gentler: 4, 18, 20, then 24.
    No outline may dominate a world. The hardest six of each world are extras. Hard nuts and the appendix start hard,
    and the extras of Hard nuts are the shorter ones.
+
+## Loosening
+
+`levelsmith loosen` takes a finished level and moves walls, pieces and goals a little, thousands of times, towards more floor
+and fewer positions that are lost. It keeps only what still
+
+- cannot be solved without the same rules as before, and meets no rule it did not meet before,
+- is about as long, switches between boxes about as often, and pushes about as much, so the extra room is no extra walking,
+- leaves no piece idle and no floor walled off where nobody can get to.
+
+Each level was tried two to four times and the best kept, or the old one where nothing was better. Versions whose solution came
+close to another level's in the same world were passed over: 7 pairs are alike now, where 25 were. First levels of up to
+10 moves were left as they were, and the order of the levels is the same.
 
 ## What a script cannot do
 
