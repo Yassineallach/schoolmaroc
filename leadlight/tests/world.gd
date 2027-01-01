@@ -620,6 +620,9 @@ func _blows(w: World) -> void:
 	var was := w.me
 	w.me = w.atlas.bridges[0].reduce(func(a: Vector2, b: Vector2) -> Vector2: return (a + b) / 2)
 	check(w.ground() in ["wood", "stone"], "a bridge is wood or stone")
+	for i: int in w.atlas.plots:
+		for c: Dictionary in w.atlas.plots[i].part("crossings"):
+			check(w.atlas.plots[i].floor_at(w.atlas.plots[i].centre + (c.from + c.to) / 2) == ("wood" if c.get("flat", false) else "stone"), "a footbridge on %d sounds like what it is" % (i + 1))
 	var heard := {}
 	for i in Atlas.SPOTS.size():
 		w.me = w.atlas.entry(i)

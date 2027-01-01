@@ -277,11 +277,11 @@ static func _dying() -> Curve:
 func reveal(at: Vector3) -> void:
 	Sound.chord("found")
 	Sound.buzz(35)
-	var p := _sparkle(at, 44, 0.6, _glass(), 3.4)
+	var p := _sparkle(at, 44, 0.6, _glass(), 2.8)
 	if p:  # it may lie behind the great window
 		(p.mesh as QuadMesh).material.no_depth_test = true
-		p.scale_amount_min = 1.8
-		p.scale_amount_max = 3.4
+		p.scale_amount_min = 1.5
+		p.scale_amount_max = 2.6
 	world.jolt(0.06)
 
 

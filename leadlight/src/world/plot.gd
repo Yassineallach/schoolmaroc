@@ -277,11 +277,11 @@ func _on_steps(p: Vector2, narrower: float) -> bool:
 
 ## What the stairs, footbridges and streets here are made of, or "" off them.
 func floor_at(p: Vector2) -> String:
-	for kind: Array in [["stairs", "foot", "top", "stone"], ["crossings", "from", "to", "wood"], ["piers", "from", "to", "wood"]]:
+	for kind: Array in [["stairs", "foot", "top", "stone"], ["crossings", "from", "to", "stone"], ["piers", "from", "to", "wood"]]:
 		for s: Dictionary in part(kind[0]):
 			var on := _on(p, s[kind[1]], s[kind[2]])
 			if on.x > 0 and on.x < 1 and on.y < s.wide / 2:
-				return kind[3]
+				return "wood" if s.get("flat", false) else kind[3]  # a flat footbridge is a pier
 	return "stone" if paved(p) < 0.0 else ""
 
 

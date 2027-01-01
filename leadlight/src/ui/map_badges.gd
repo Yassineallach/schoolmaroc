@@ -9,6 +9,8 @@ var _near := ""
 var _shown := INF  # seconds since the sign came up
 var _struck := ""  # the badge that was tapped or has just been found
 var _struck_for := INF
+var _chips := Splinters.new()  # of glass, from a hidden pane that has come to light
+var _find := ""  # where they come from
 
 
 func _init(w: World) -> void:
@@ -20,6 +22,14 @@ func _init(w: World) -> void:
 		news.connect(func(id: String) -> void:
 			_struck = id
 			_struck_for = 0.0)
+	_chips.show_behind_parent = true
+	add_child(_chips)
+	world.pane_found.connect(func(id: String) -> void:
+		_find = id
+		_chips.clear()
+		for wave in 2:
+			for c in Kit.GLASSES:
+				_chips.glints(Vector2.ZERO, 4, Kit.glass(c), 90.0 + 70.0 * wave))
 
 
 func _process(dt: float) -> void:
@@ -31,6 +41,12 @@ func _process(dt: float) -> void:
 		near = ""  # its sign would cover the window
 	if near != _near:
 		_shown = 0.0
+	if _chips.count() > 0:
+		# The camera moves on, and they stay with the altar.
+		var at: Variant = world.on_screen(world.altar_glass(_find).origin)
+		_chips.visible = at != null
+		if at != null:
+			_chips.position = at
 	var grows := _shown < Motion.secs("sign") or _struck_for < Motion.secs("bump")
 	_shown += dt
 	_struck_for += dt

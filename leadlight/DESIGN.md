@@ -113,7 +113,7 @@ settings and rule cards use one column. Left-handed swaps the sides of every scr
 - Only the button that leads on breathes, once in six seconds, and only while nobody is at it. It has a warmer
   sound than the others.
 - Blows are felt: the seal knocks the pane down by 6 pixels, and the camera gives once when the hero lands, a
-  hidden pane is found or a window lights up. It gives downwards and comes back. It never rattles.
+  hidden pane is found, or a window lights up. It gives downwards and comes back. It never rattles.
 - Solving: in the frame of the last touch every glass is whole, the lead is brass and all of the pane
   flares. As that dies down, solder runs along the seams from the last touch, the pieces light up from
   top to bottom, and each rings a bell, the largest the lowest.
