@@ -115,6 +115,7 @@ Install: `pip install pillow numpy scipy faster-whisper cairosvg`, plus `ffmpeg`
 | `check_words.py` | photographs every word a board film writes on screen, so each spelling is read before the final mix |
 | `long_film.py` | long films: resumable full-quality render, music mix with the voice kept in sync, final checks, a lighter copy |
 | `youtube_upload.py`, `resumable_upload.py` | uploads the film to the user's channel as private, sets the thumbnail and the publishing date; `open` starts the upload before the render is done (sections 24, 28) |
+| `youtube_search.py` | searches YouTube with the user's own Google project: what exists on a subject in a language, with views, length, date and subscribers (about 100 searches a day; an API key in the header `X-Goog-Api-Key` is enough) |
 | `check_empty.py` | the no-empty-screens check: flags every stretch where a shot shows only its ground |
 | `check_sync.py` | the no-early-words check: every on-screen word the narrator says appears when (or after) it is said |
 | `pauses.py` | measures the real silence at every sentence end and inserts the missing silence (full stop 0.60 s, question 0.75 s, colon 0.40 s, run-on comma 0.22 s), voice untouched, word timing shifted |
