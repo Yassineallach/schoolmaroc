@@ -1,6 +1,6 @@
 # Mabiki: storyboard
 
-**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 91, in 9 acts; 4 more scenes need no new picture.
+**Narration:** 87 clips, 10 min 03. **Style:** charcoal and chalk. **Pictures:** 93, in 9 acts; 4 more scenes need no new picture.
 
 ## The rules of this film
 
@@ -499,52 +499,64 @@ The women who were paid, and a reason that was not only poverty.
 - **We see:** The same house: nobody is outside. Every paper door glows with the shadow of one person.
 - **It moves:** One person after another is wiped away on « l'individu », and becomes a shadow inside. On « maisonnée », all six doors shine together.
 
-## Act 8. Gouo Djou et les ancêtres (clips 67 to 80, 1 min 33, 13 pictures)
+## Act 8. Gouo Djou et les ancêtres (clips 67 to 80, 1 min 33, 15 pictures)
 
 The Chinese tale, then the duty to the dead.
 
 ### M67. The scroll
 
 - **Voice** (clip 67, 4.5 s): « Une histoire chinoise, très admirée au Japon, illustre cette idée : celle de Gouo Djou. »
-- **We see:** Two hands unroll an old painted scroll by lamplight.
-- **It moves:** The scroll opens and the light runs along the paper.
+- **We see:** Two hands hold an old painted scroll open by lamplight: on the right a small Chinese house, on the left bare paper.
+- **It moves:** The left hand pulls the scroll open. On the name, the brush writes it on the bare paper.
 - **Word on screen:** *Guo Ju*
 
 ### M68. The grandmother's bowl
 
 - **Voice** (clip 68, 8.4 s): « Gouo Djou vivait avec sa femme, son fils et sa mère. Ils étaient pauvres et avaient à peine de quoi manger. Sa mère se privait souvent pour nourrir son petit-fils. »
-- **We see:** A poor house in ancient China: an old woman gives her bowl to her grandson while the couple watches.
-- **It moves:** The steam goes from her bowl to the child's.
+- **We see:** A poor house in ancient China: an old woman pours her food into her grandson's bowl while the couple watches.
+- **It moves:** The food runs from one bowl to the other. The steam leaves hers and rises from his.
 
 ### M69. The decision
 
 - **Voice** (clip 69, 9.4 s): « Voyant cela, Gouo Djou décida de sacrifier son fils pour que sa mère puisse vivre. Sa femme était en larmes, mais elle accepta, car ils pourraient toujours avoir d'autres enfants. »
-- **We see:** Guo Ju stands at the door with a spade. His wife weeps, her sleeve over her face, the sleeping boy beside her.
-- **It moves:** The flame leans away from the door, as if the night came in.
+- **We see:** Guo Ju stands in the open door with a spade, the moon behind him. His wife weeps. The boy sleeps in front.
+- **It moves:** On « sacrifier son fils », the father's shadow grows across the floor until it touches the boy. On « accepta », his wife's lamp sinks.
 
-### M70. Gold
+### M70. The grave
 
 - **Voice** (clip 70, 6.0 s): « Il commença à creuser la tombe. Soudain, sa pelle heurta quelque chose de dur. C'était de l'or, enfoui sous la terre. »
-- **We see:** Guo Ju digs in a dark wood, alone, a jar of gold in the hole.
-- **It moves:** Black, then a blow. On « l'or », golden light bursts from the ground and climbs his face.
+- **We see:** Guo Ju digs alone in a dark wood.
+- **It moves:** The earth flies. On « heurta », the blow stops everything.
+
+### M70b. Gold
+
+- **Voice** (clip 70, 6.0 s): « Il commença à creuser la tombe. Soudain, sa pelle heurta quelque chose de dur. C'était de l'or, enfoui sous la terre. »
+- **We see:** The same picture, with a pot of gold that shines in the hole.
+- **It moves:** On « l'or », the light bursts from the ground, climbs his face, then the trees.
 
 ### M71. Heaven's reward
 
 - **Voice** (clip 71, 5.4 s): « Touché par son dévouement envers sa mère, le Ciel l'avait récompensé. Il n'eut donc pas à tuer son fils. »
 - **We see:** Bright morning: Guo Ju kneels and holds his son, his wife and mother beside them.
-- **It moves:** Sunlight comes down through the trees.
+- **It moves:** Sunlight comes down through the trees and reaches them one after another.
 
 ### M72. The tale retold
 
 - **Voice** (clip 72, 3.2 s): « Ce récit trouvait un écho chez de nombreux Japonais de l'époque. »
-- **We see:** A Japanese teacher shows the scroll to villagers.
-- **It moves:** The scroll's light shines on their faces, row after row.
+- **We see:** Japanese villagers listen to a teacher who holds the scroll open in front of them.
+- **It moves:** The light of the scroll reaches one row of faces after another, like an echo.
 
 ### M73. The difference
 
 - **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
-- **We see:** On the left the boy of the tale, standing; on the right a newborn bundle; between them the household altar.
-- **It moves:** Light on the boy, then on the bundle, then on the altar on « la famille ».
+- **We see:** On the left the boy of the tale, standing; on the right a newborn bundle; between them a closed household altar.
+- **It moves:** Light on the boy, then on the bundle.
+
+### M73b. The family first
+
+- **Voice** (clip 73, 9.8 s): « Il y avait une différence : Gouo Djou était prêt à tuer un enfant déjà grand, alors que le mabiki ne concernait que les nouveau-nés. Mais la leçon était claire : la famille passait avant tout. »
+- **We see:** The same picture, with the altar open and lit inside.
+- **It moves:** On « la famille », the two doors of the altar swing open and its light fills the room.
 
 ### M74. The ancestors
 
@@ -555,20 +567,20 @@ The Chinese tale, then the duty to the dead.
 ### M75. The rite
 
 - **Voice** (clip 75, 5.6 s): « Des prêtres bouddhistes proposaient, contre paiement, des rites destinés à aider les défunts dans l'au-delà. »
-- **We see:** A Buddhist priest chants before an altar; an offering of coins wrapped in paper lies on a tray.
-- **It moves:** Candle flames move and incense rises.
+- **We see:** A Buddhist priest chants before an altar; coins wrapped in paper lie on a tray.
+- **It moves:** The incense rises. On « les défunts », the smoke takes the shape of an old man, then climbs out of sight.
 
 ### M76. Leaving the wheel
 
 - **Voice** (clip 76, 9.5 s): « Ces cérémonies devaient notamment libérer l'âme du cycle sans fin des renaissances et de la souffrance, et l'élever au rang d'ancêtre divin. Il fallait les renouveler régulièrement. »
-- **We see:** A huge wheel in the dark, small lights turning on it, a calm seated figure above.
-- **It moves:** The wheel turns. One light leaves it and climbs on « ancêtre divin ».
+- **We see:** A huge wheel in the dark, a calm seated ancestor above it.
+- **It moves:** The wheel turns with small lights on it. One light leaves it, climbs, and the ancestor appears on « ancêtre divin ». He fades a little, and comes back at each stroke of a bell on « régulièrement ».
 
 ### M77. From hand to hand
 
 - **Voice** (clip 77, 8.3 s): « Elles permettaient ainsi de continuer à prendre soin de ses parents et de ses ancêtres après leur mort. D'autres rites étaient censés aider les descendants. »
-- **We see:** Three generations of women pass a small lamp to one another in front of the altar.
-- **It moves:** The flame goes from the old hand to the youngest.
+- **We see:** Grandmother, mother and daughter kneel in a row before the altar, each with a small lamp.
+- **It moves:** The flame goes from the oldest hand to the youngest, which is lit on « les descendants ».
 
 ### No new picture. The ancestors fade
 
@@ -579,14 +591,14 @@ The Chinese tale, then the duty to the dead.
 ### M79. The great ceremony
 
 - **Voice** (clip 79, 6.3 s): « Une famille plus aisée, elle, pouvait préférer financer davantage de cérémonies plutôt que d'élever un enfant de plus. »
-- **We see:** A rich ceremony with many priests. In a dark corner, an empty baby basket.
-- **It moves:** The candles light up the hall. The basket comes last.
+- **We see:** A rich ceremony with many priests. On the right, an empty baby basket with its own small lamp.
+- **It moves:** On « davantage de cérémonies », the candles light up one after another. On « un enfant de plus », the basket's lamp goes out.
 
 ### M80. Many dead, few children
 
 - **Voice** (clip 80, 7.1 s): « La prospérité de la maison était donc essentielle, et ces rites constituaient une raison supplémentaire de limiter le nombre d'enfants. »
-- **We see:** A long shelf of memorial tablets, and three pairs of small sandals below it.
-- **It moves:** The light runs along the tablets, then comes down to the sandals.
+- **We see:** A long shelf of memorial tablets, and five pairs of small sandals below it.
+- **It moves:** The light runs along the tablets. On « limiter le nombre d'enfants », two pairs are wiped away: the row is thinned like the seedlings.
 
 ## Act 9. Le retournement (clips 81 to 87, 0 min 43, 6 pictures)
 
