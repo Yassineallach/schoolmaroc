@@ -1,4 +1,4 @@
-# Delivery gate, version 0.17.1
+# Delivery gate, version 0.18.0
 
 Checked on 1 January 2027, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
@@ -25,13 +25,13 @@ emulator (2280x1080, drawn in software, so slow). Not checked on a physical phon
 
 | Rule | Result | Evidence |
 |---|---|---|
-| R-01, R-07, R-10, R-13 | PASS | No gradients, background patterns, glass or glow |
+| R-01, R-07, R-10, R-13 | PASS | No gradients, background patterns or glass. A box lights up for a third of a second when something was done to it, and nothing glows at rest |
 | R-04, R-08 icons and arrows | PASS | Arrows only on the direction keys and Back, where they mean direction. Each achievement has its own small picture of what it is for |
 | R-06 type | PASS | Reasons in `docs/DESIGN.md` |
 | R-09, R-22 | PASS | No badges on headings, no stock illustration. Menu pictures are the real puzzles |
 | R-12 shadow | PASS | The dark front edge marks things that can be pushed or pressed |
 | R-14 cards | PASS | Worlds are places on a map. The next one is ringed in pale paint, shut ones are faded |
-| R-19 motion | PASS | Zooms follow going in and out, chips follow what moved. Only an occasional blink repeats |
+| R-19 motion | PASS | Every motion answers a move, a touch or something earned, with reasons in `docs/DESIGN.md`. At rest there is a blink, a rare breath, and six breaths of the button that leads on. Off with "Less movement" |
 
 ## Liveliness and craft
 
@@ -118,3 +118,13 @@ arrows on and off.
 By hand on the emulator, version 0.2.0: settings, "Open all", the Full box world (since replaced by Side doors), and Full box 2 solved
 with the arrows. Version 0.1.0: back twice, slide the shelf, close the app in the middle of a level and
 reopen it at the same position.
+
+New in 0.18.0, answers to the player. The rules of the game, the levels and the saves were not touched:
+
+- All the parts of `tests/clicks.gd`: 452 checks, 0 failed. `tests/ads.gd`: 93. `SEED=52 tests/run.sh`: 73,867 and 6,251. `tests/monkey.gd` six times: nothing wrong.
+- `tests/juice.gd`, new: 49 checks, 0 failed. Effects show, end, and never hold up the next move. Flying pieces are used again. "Less movement" leaves them all out.
+- `tests/smooth.gd`: 32,013 pairs of pictures, no jumps, over half of the levels on an earlier state of this version and a third on the last.
+- `tests/speed.gd`, new, in a small window drawn in software: five levels take as long per picture as in 0.17.1 (usually 5 to 9 ms), and no objects pile up.
+- Left alone for 12 seconds, a level drew 5 pictures and the map 276, which is the button that breathes. It stops after six breaths.
+- Filmed picture by picture: moves, bumps, goals, swallowing, infinity, hints, the map, a finished world, and the three styles of the Gallery. This found rings that flew across the screen, and words that stayed in front of the face. Repaired.
+- Not checked: how the new sounds sound to an ear, how the vibration feels, and the speed on a real phone. The emulator was not used for this version.
