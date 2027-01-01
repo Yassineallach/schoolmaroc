@@ -1,4 +1,4 @@
-"""Two thumbnails from the film's strongest ideas: A four faces over the cradle, B a child among the seedlings (black ground, white serif capitals, as on the channel's others).   python3 thumbnail.py A|B|C OUT.jpg"""
+"""Two thumbnails from the film's strongest ideas: A four faces over the cradle, B a child among the seedlings (black ground, white serif capitals, as on the channel's others).   python3 thumbnail.py A|B|C|D OUT.jpg"""
 import sys, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 S = 2; W, H = 1280 * S, 720 * S; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / S
@@ -18,9 +18,17 @@ def B():                                                       # among the seedl
     f = rd('M07'); a = place(f, 1.02, 800, 560, 772, 405); c = rd('M86'); m = mask(BABY, .8); w = 1.12; x0, y0 = 772, 606
     c2 = place(c * np.float32([.80, .84, .90]), w, 850, 740, x0, y0); m2 = place(m, w, 850, 740, x0, y0, cv2.BORDER_CONSTANT)[..., None]; sh = np.exp(-((xx - x0) / 300) ** 2 - ((yy - y0 - 70) / 30) ** 2)[..., None]; a = a * (1 - .85 * sh); a = a * (1 - m2) + c2 * m2
     g = np.exp(-((xx - x0) / 460) ** 2 - ((yy - 520) / 330) ** 2)[..., None]; a = pop(a * (.62 + .55 * g), sat=1.3); out = Image.fromarray(a.clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'UN ENFANT', 520, 44, 46); line(out, 'DE TROP', 520, 44, 46 + h + 22); return out
-def C():                                                       # the channel's series: the newborn at the right, two lines at the left
-    import os
-    if os.path.exists('img/T01.png'): f = rd('T01'); z = 1280 / f.shape[1]; a = pop(place(f, z, f.shape[1] / 2, f.shape[0] / 2, 640, 360), sat=1.25)
-    else: a = np.zeros((H, W, 3), np.float32)                  # the picture is not here yet: the words alone
-    a = a * np.clip((xx - 430) / 200, 0, 1)[..., None] ** 1.3; out = Image.fromarray(a.clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'CONTRACEPTION', 640, 38, 236); line(out, 'EXTRÊME', 640, 36, 236 + h + 26); return out
+def blood(a):                                                  # the blood of the birth: dark red stains soaked into the drawing (its lines and grain stay), no wound
+    h, w = a.shape[:2]; k = w / 1346; r = np.random.default_rng(11); m = np.zeros((h, w), np.float32); Y, X = np.mgrid[0:h, 0:w].astype(np.float32) / k
+    for x, y, rx, ry, ang, s in ((915, 318, 46, 17, -8, 1.), (1072, 352, 17, 50, -14, 1.), (890, 432, 15, 40, 18, .85), (1052, 455, 40, 17, -20, .8), (1000, 315, 40, 10, 5, .7), (812, 425, 40, 20, -20, 1.), (757, 490, 17, 44, 32, 1.), (880, 510, 62, 14, 4, 1.), (985, 508, 36, 9, 0, .7),
+                              (770, 590, 92, 30, -6, 1.1), (900, 585, 66, 24, -18, 1.), (690, 560, 36, 24, 20, .9), (1122, 500, 17, 62, 6, 1.1), (1010, 590, 46, 17, -12, .9), (1010, 645, 44, 22, 18, .8), (835, 655, 60, 18, -24, .8)):
+        c, q = np.cos(np.radians(ang)), np.sin(np.radians(ang)); u, v = (X - x) * c + (Y - y) * q, -(X - x) * q + (Y - y) * c; m = np.maximum(m, s * np.exp(-((u / rx) ** 2 + (v / ry) ** 2) * .9))
+    nz = lambda s: (lambda n: n / n.std())(b(r.normal(0, 1, (h, w)).astype(np.float32), s * k)); e = m + .13 * nz(9) + .075 * nz(3) + .035 * nz(1)
+    for _ in range(46):                                       # a few small drops around the stains
+        x, y = r.uniform(700, 1130), r.uniform(290, 660); s = r.uniform(1.5, 4); e = np.maximum(e, np.exp(-((X - x) ** 2 + (Y - y) ** 2) / (s * s)) * .9) if m[int(y * k), int(x * k)] > .12 else e
+    q = sm(e, .40, .56); rim = sm(e, .40, .50) * (1 - sm(e, .52, .74)); lum = a.mean(2) / 255; red = np.stack([lum * .10, lum * .085, lum * .90 + .03], 2) * 255 * (1 - .30 * rim)[..., None]; q = (q * .93)[..., None]; return a * (1 - q) + red * q
+def C(red=True):                                               # the channel's series: the newborn at the right, two lines at the left
+    f = rd('T01'); k = f.shape[1] / 1346; f = blood(f) if red else f; a = pop(place(f, 1.55 / k, 990 * k, 425 * k, 996, 375), .05, .80, .88, 1.15); q = sm(xx, 560, 730)[..., None]
+    out = Image.fromarray((a * q).clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'CONTRACEPTION', 600, 38, 242); line(out, 'EXTRÊME', 600, 36, 242 + h + 26); return out
+def D(): return C(False)
 if __name__ == '__main__': globals()[sys.argv[1]]().resize((1280, 720), Image.LANCZOS).save(sys.argv[2], quality=95, subsampling=0)
