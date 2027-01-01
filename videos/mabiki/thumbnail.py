@@ -27,8 +27,17 @@ def blood(a):                                                  # the blood of th
     for _ in range(46):                                       # a few small drops around the stains
         x, y = r.uniform(700, 1130), r.uniform(290, 660); s = r.uniform(1.5, 4); e = np.maximum(e, np.exp(-((X - x) ** 2 + (Y - y) ** 2) / (s * s)) * .9) if m[int(y * k), int(x * k)] > .12 else e
     q = sm(e, .40, .56); rim = sm(e, .40, .50) * (1 - sm(e, .52, .74)); lum = a.mean(2) / 255; red = np.stack([lum * .10, lum * .085, lum * .90 + .03], 2) * 255 * (1 - .30 * rim)[..., None]; q = (q * .93)[..., None]; return a * (1 - q) + red * q
-def C(red=True):                                               # the channel's series: the newborn at the right, two lines at the left
-    f = rd('T01'); k = f.shape[1] / 1346; f = blood(f) if red else f; a = pop(place(f, 1.55 / k, 990 * k, 425 * k, 996, 375), .05, .80, .88, 1.15); q = sm(xx, 560, 730)[..., None]
-    out = Image.fromarray((a * q).clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'CONTRACEPTION', 600, 38, 242); line(out, 'EXTRÊME', 600, 36, 242 + h + 26); return out
+CLOTH = [(900, 292), (870, 299), (842, 308), (815, 317), (795, 332), (775, 350), (758, 367), (743, 382), (733, 400), (717, 425), (709, 445), (703, 455), (680, 464), (668, 480), (660, 500), (645, 519), (632, 537), (624, 555), (618, 571), (630, 588), (645, 603), (664, 618), (676, 633), (684, 641), (722, 641), (742, 657), (765, 657), (792, 654), (815, 662), (835, 671), (880, 674)]
+def C(red=True):                                               # the newborn at the right, cut along the cloth on the drawing's own black paper: no fade
+    f = rd('T01'); hh, ww = f.shape[:2]; f0 = f; f = blood(f) if red else f; p = f0[0:225, 0:290]; r = np.random.default_rng(7); num, den = np.zeros_like(f), np.zeros((hh, ww, 1), np.float32); g = np.minimum(np.arange(110) + 1, 110 - np.arange(110)).clip(0, 9) / 9.; k = (np.outer(g, g)[..., None] ** 6).astype(np.float32)
+    low = b(p, 40)
+    p = p - low + low.mean((0, 1))
+    for y in range(-60, hh, 98):                              # the drawing's own black paper, laid in irregular pieces: nothing repeats
+        for x in range(-60, ww, 98):
+            u, v = r.integers(0, 225 - 110), r.integers(0, 290 - 110); y0, x0 = max(0, y), max(0, x); y1, x1 = min(hh, y + 110), min(ww, x + 110)
+            if y1 > y0 and x1 > x0: s = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x)); num[y0:y1, x0:x1] += (p[u:u + 110, v:v + 110] * k)[s]; den[y0:y1, x0:x1] += k[s]
+    paper = num / np.maximum(den, 1e-6)
+    left = mask([(-50, -50), (900, -50)] + CLOTH + [(880, 800), (-50, 800)], .7, (hh, ww))[..., None]; f = f * (1 - left) + paper * left
+    a = pop(place(f, 1.5, 990, 425, 1022, 375), .05, .80, .88, 1.15); out = Image.fromarray(a.clip(0, 255)[..., ::-1].astype(np.uint8)); h = line(out, 'CONTRACEPTION', 600, 40, 92); line(out, 'EXTRÊME', 600, 38, 92 + h + 26); return out
 def D(): return C(False)
 if __name__ == '__main__': globals()[sys.argv[1]]().resize((1280, 720), Image.LANCZOS).save(sys.argv[2], quality=95, subsampling=0)
