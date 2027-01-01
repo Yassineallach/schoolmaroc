@@ -39,7 +39,7 @@ def belt():
 
 def chest_strap():
     """From his left shoulder across the chest and under the right arm."""
-    return band(full(18), lambda t: 306 + 0.62 * 54 * np.sin(t) - 4 * np.cos(t), 23, 3.4, 2.4, 2)
+    return band(full(18), lambda t: 312 + 33.5 * np.sin(t) + 5 * np.cos(t), 23, 3.4, 2.4, 2)
 
 
 def hip_straps():

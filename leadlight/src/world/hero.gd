@@ -20,7 +20,7 @@ var _pace := 0.0
 
 func _init(models: Models) -> void:
 	_body = load("res://assets/models/glazier.glb").instantiate()
-	var skin := models.material("prop", {"skin": models.picture("glazier"), "tint": Color(0.88, 0.92, 0.94), "steps": 40.0, "soft": 0.0, "glow": 0.05, "own_normals": 1.0, "rim": 0.4})
+	var skin := models.material("hero", {"skin": models.picture("glazier")})
 	for m: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
 		m.material_override = skin
 		if m.get_blend_shape_count():

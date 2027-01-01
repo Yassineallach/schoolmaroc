@@ -5,11 +5,12 @@ The playable hero, built in Blender 5.3 from the paper-craft reference sheet. Go
 | File | What it is |
 | --- | --- |
 | `THE_GLAZIER.blend` | The character to edit: separate meshes, one material for each paper, rig, 14 actions, studio, cameras. Its `READ_ME` text explains the controls. |
-| `game/glazier.glb` | For Godot: 4,387 triangles, 2 meshes, 1 material, 85 bones, 11 expressions, 14 clips. |
+| `game/glazier.glb` | For Godot: 4,396 triangles, 2 meshes, 1 material, 85 bones, 11 expressions, 14 clips. |
 | `game/glazier_light.glb` | The same without clips. |
 | `game/glazier.fbx` | The same as the first, for other engines. |
 | `game/glazier_colour.png`, `glazier_orm.png` | The painted sheet, 2048 x 2048. ORM holds creases, roughness and metal. |
-| `game/glazier_phone.png` | The colour sheet with wider lines and warmer hair, which Glazaria uses. |
+| `game/glazier_phone.png` | The same colour sheet, under the name that Glazaria packs. |
+| `sheet.png` | The reference sheet with the front, side, back and top of the figure. |
 | `renders/` | The presentation pictures and the pose tests. |
 
 Clips: Idle, Walk, Run, Sprint, Jump, Land, Turn_Left, Crouch, Climb, Reach, Pick_Up, Push, Pull_Lever, Inspect.
@@ -37,6 +38,7 @@ A build replaces the `.blend`, so save hand edits under another name.
 - `paper.py` cuts sheets, tubes and solids into flat triangles. The parts are in `hair.py`, `features.py`, `cloth.py` and `leather.py`.
 - `skin.py` unfolds each part into flat nets, like a paper model, and packs them on one sheet. The two sides of a pair share their paper.
 - `patterns.py` draws on it: a tone for each triangle, the pale folds, leaves, weaving, flames and carving. The colours are in `palette.py`.
+- `sheet.py` lays the reference sheet over the model, view by view, and paints what the sheet shows. Places it does not show take the nearest colour, or the pattern in the colours of the sheet.
 - `creases.py` works out how much sky each place sees and shades the creases with it.
 
 ## Choices and limits

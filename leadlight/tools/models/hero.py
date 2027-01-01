@@ -11,7 +11,7 @@ import sys
 from PIL import Image, ImageEnhance
 
 FACES = ["Blink_L", "Blink_R", "Smile"]
-COLOUR = {"adventurer": 0.84, "glazier": 0.95}  # the paint of the islands brings out colour, and reds would glare
+COLOUR = {"adventurer": 0.84, "glazier": 1.0}  # the paint of the islands brings out colour, and reds would glare
 
 
 def read(path):
@@ -77,7 +77,7 @@ def main(name, out, clips):
         f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(blob)))
         f.write(struct.pack("<I4s", len(text), b"JSON") + text)
         f.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)
-    phone = source + "_phone.png"  # drawn with wider lines
+    phone = source + "_phone.png"
     skin = Image.open(phone if os.path.exists(phone) else source + "_colour.png").convert("RGB").resize((1024, 1024), Image.LANCZOS)
     ImageEnhance.Color(skin).enhance(COLOUR.get(name, 1.0)).save(f"{out}/{name}.jpg", quality=92)
 

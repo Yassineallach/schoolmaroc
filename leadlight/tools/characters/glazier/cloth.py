@@ -45,10 +45,11 @@ def collar():
     m = Paper()
     n = 10
     t = 0.16 + np.arange(n + 1) * (2 * PI - 0.32) / n
-    f = lambda k, z, o: np.stack([(27 + o) * np.sin(k), 1 - (25 + o) * np.cos(k), z], -1)
+    f = lambda k, z, o: np.stack([(30 + o) * np.sin(k), 1 - (26 + o) * np.cos(k), z], -1)
+    low = 0.04 + np.arange(n + 1) * (2 * PI - 0.08) / n  # its two ends meet below the throat
     up = 383 - 3 * np.cos(t) * (np.cos(t) > 0)
-    outer = np.stack([f(t, up, 0.5), f(t, np.full(n + 1, 368.0), 3), f(t, np.full(n + 1, 350.0), 6)])
-    inner = np.stack([f(t, np.full(n + 1, 350.0), 2), f(t, up - 1, -3.5)])
+    outer = np.stack([f(t, up, 0.5), f(low, np.full(n + 1, 368.0), 2), f(low, np.full(n + 1, 350.0), 4)])
+    inner = np.stack([f(low, np.full(n + 1, 350.0), 0), f(t, up - 1, -3.5)])
     m.rings(np.concatenate([outer, inner, outer[:1]]), 0, closed=False, seed=2)
     return m
 
@@ -65,8 +66,8 @@ def cowl():
 
     def row(rx, front, back, z):
         return np.concatenate([ring(t, rx, front, back), z[:, None]], -1)
-    rows = [row(27, 25, 27, 356 - 7 * f + 2 * b), row(35, 32, 36, 373 - 12 * f + 2 * b), row(56, 44, 54, 365 - 13 * f ** 2 - 7 * b ** 2 + j(1.5)), row(72 + j(1.5), 54, 68, 347 - 15 * f ** 3 - 42 * b ** 3),
-            row(66, 47, 60, 344 - 13 * f ** 3 - 38 * b ** 3), row(48, 36, 42, 352 - 9 * f - 10 * b)]
+    rows = [row(30, 24, 28, 356 - 7 * f + 2 * b), row(37, 31, 37, 373 - 10 * f + 2 * b), row(56, 37, 54, 365 - 13 * f ** 2 - 7 * b ** 2 + j(1.5)), row(70 + j(1.5), 43, 68, 347 - 15 * f ** 3 - 42 * b ** 3),
+            row(64, 38, 60, 344 - 13 * f ** 3 - 38 * b ** 3), row(48, 33, 42, 352 - 9 * f - 10 * b)]
     m.rings(np.array(rows), 0, seed=5)
     return m
 

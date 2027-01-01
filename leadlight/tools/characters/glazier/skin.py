@@ -3,6 +3,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 from palette import PAPERS
 import patterns
+import sheet
 
 SIZE = 2048
 GAP = 3  # pixels between two nets
@@ -149,7 +150,7 @@ class Skin:
         self.face = np.full((n, n), -1, int)
         self.st, self.at = np.zeros((n, n, 2)), np.zeros((n, n, 3))
         self.fold, self.rim = np.full((n, n), 99.0), np.full((n, n), 99.0)
-        self.mat, self.nor, self.owner = [], [], []
+        self.mat, self.nor, self.owner, self.key = [], [], [], []
         near = np.full((n, n), -9.0)
         for m, keys, q, z in self.charts:
             s = m["shape"]
@@ -196,7 +197,7 @@ class Skin:
                     elif nor[pair[0]] @ nor[pair[1]] < 0.9995:
                         fold = np.minimum(fold, h)
                 self.fold[box][on], self.rim[box][on] = fold[on], rim[on]
-                self.mat.append(m["mats"][s.m[k]]), self.nor.append(nor[c]), self.owner.append(m["name"])
+                self.mat.append(m["mats"][s.m[k]]), self.nor.append(nor[c]), self.owner.append(m["name"]), self.key.append(k)
         self.nor, self.owner = np.array(self.nor), np.array(self.owner)
         self.px = 1 / self.scale
 
@@ -216,9 +217,11 @@ class Skin:
             x = dict(st=self.st[sel], at=self.at[sel], fold=self.fold[sel], rim=self.rim[sel], face=f, tone=tone[f], nor=self.nor[f], owner=self.owner[f], px=self.px / HIDDEN.get(name, 1.0),
                      base=rgb(base), dark=rgb(dark), light=rgb(light), line=rgb(line), width=width)
             out[sel] = patterns.PAINT.get(name, patterns.facets)(x) * tint.get(name, 1.0)
+        done = sheet.project(self, out)
         if shade is not None:
             # Creases go darker and warmer, never black.
             strong = np.array([{"Skin": .5, "Skin_Shade": .5, "Ear": .5, "Hair": .7, "Linen": .8}.get(m, 1.0) for m in self.mat])[np.maximum(self.face, 0)]
+            strong = np.where(done, 0.3 * strong, strong)  # the sheet has its own shade
             k = np.clip(1 - strong * (1 - shade), 0, 1)[..., None]
             out = out * (k + (1 - k) * np.array([0.50, 0.42, 0.44]))
         from scipy.ndimage import distance_transform_edt

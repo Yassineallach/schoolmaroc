@@ -285,7 +285,7 @@ def export(new, obs, path, anim=True):
 
 def sheets(folder):
     """Writes out the painted sheets the file carries."""
-    for name, end in (("Paper", "colour"), ("Surface", "orm"), ("Bold", "phone")):  # wider lines for small screens
+    for name, end in (("Paper", "colour"), ("Surface", "orm"), ("Bold", "phone")):
         im = bpy.data.images["%s_%s" % (who.TITLE, name)]
         a = np.empty(im.size[0] * im.size[1] * 4, "f")
         im.pixels.foreach_get(a)

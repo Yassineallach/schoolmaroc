@@ -25,12 +25,8 @@ def sheet(name, a, space="sRGB"):
     return img
 
 
-# The game's sun bleaches bright papers, so they are warmer there.
-SUNNY = {"Hair": np.array([0.93, 0.815, 0.75]), "Skin": np.array([1.0, 0.975, 0.94]), "Skin_Shade": np.array([1.0, 0.93, 0.84]), "Linen": np.array([0.97, 0.90, 0.84]), "Cuff": np.array([0.90, 0.90, 0.86])}
-
-
 def paint(parts):
-    """The three sheets: colour, surface, and the colour with wider lines for the game."""
+    """The sheets: colour and surface. The game takes the colour under a name of its own."""
     s = Skin(parts)
     s.raster()
     shade = openness(s)
@@ -39,8 +35,9 @@ def paint(parts):
     rough = np.array([PAPERS[m][5] for m in s.mat])[np.maximum(s.face, 0)]
     gold = np.array([0.15 * (m == "Gold") for m in s.mat])[np.maximum(s.face, 0)]
     sheet("Glazier_Surface", np.stack([shade, rough, gold], -1), "Non-Color")
-    sheet("Glazier_Bold", s.paint(shade, 1.6, SUNNY))
-    return sheet("Glazier_Paper", s.paint(shade))
+    colour = s.paint(shade)
+    sheet("Glazier_Bold", colour)
+    return sheet("Glazier_Paper", colour)
 
 
 def make(parts):
