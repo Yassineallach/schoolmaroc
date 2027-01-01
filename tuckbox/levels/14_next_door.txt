@@ -316,7 +316,7 @@ over O 4 7 @
 solution ddddrdllllllluuuuulururddddddrdlllllulldrurdrr
 
 level next-8
-side
+side tough
 room O
 ########
 #*y....#
@@ -345,7 +345,7 @@ room C
 solution ruullldddluuddddruuuuluurrrrdrrullrdddluurullllldluuuuuuuu
 
 level next-21
-side
+side tough
 room O
 ########
 #....y.#
@@ -375,7 +375,7 @@ over O 4 6 *
 solution uurrddddrrdlllldlldduuuuuurrulllllllulddddddduuururrrrddddd
 
 level next-22
-side
+side tough
 room O
 #######
 #.p...#

@@ -25,6 +25,7 @@ const DEEDS: Array[Dictionary] = [
 	{"id": "solve_200", "name": "Loved to bits", "how": "Solve 200 puzzles", "art": "c:3.95:0.6:2.1 c:2.85:2.8:2.1 c:5.05:2.8:2.1 c:1.75:5:2.1 c:3.95:5:2.1 c:6.15:5:2.1 c:0.65:7.2:2.1 c:2.85:7.2:2.1 c:5.05:7.2:2.1 c:7.25:7.2:2.1"},
 	{"id": "extra", "name": "Off the path", "how": "Solve an extra puzzle", "art": "l:0.4:7.4:9.2 v:5:4:3.4 o:2.9:0.8:4.2"},
 	{"id": "extra_50", "name": "The long way round", "how": "Solve 50 extra puzzles", "art": "l:0.4:5:9.2 v:2.2:3:4 v:7.8:3:4 o:0.7:0.5:3 o:6.3:0.5:3 o:0.7:6.5:3 o:6.3:6.5:3"},
+	{"id": "tough", "name": "More than a mouthful", "how": "Solve a tough extra", "art": "l:0.4:8.2:9.2 o:2.2:3:5.6 c:3.7:0.3:2.6 f:3.7:4.5:2.6"},
 	{"id": "world", "name": "Nothing left over", "how": "Solve every puzzle in one world", "art": "o:0.8:0.8:2.6 o:3.7:0.8:2.6 o:6.6:0.8:2.6 o:0.8:3.7:2.6 o:3.7:3.7:2.6 o:6.6:3.7:2.6 o:0.8:6.6:2.6 o:3.7:6.6:2.6 o:6.6:6.6:2.6"},
 	{"id": "everywhere", "name": "Every toy on the shelf", "how": "Solve a puzzle in every world", "art": "l:0:7.8:10 o:0.4:4.6:2.7 c:3.7:4.7:2.6 f:6.9:4.7:2.6"},
 	{"id": "spare", "name": "Not a step to spare", "how": "Solve a puzzle of 20 moves or more in as few as can be", "art": "f:0.6:6.2:3 l:3.9:7.7:4.1 v:7.9:4.4:3.6 g:6.2:0.8:3.4"},
@@ -96,6 +97,7 @@ static func progress(id: String) -> Vector2i:
 		"solve_200": return Vector2i(_solved().size(), 200)
 		"extra": return Vector2i(_solved().filter(_is_extra).size(), 1)
 		"extra_50": return Vector2i(_solved().filter(_is_extra).size(), 50)
+		"tough": return Vector2i(_solved().filter(func(level: Dictionary) -> bool: return level.tough).size(), 1)
 		"world": return Vector2i(_worlds().filter(Catalog.is_complete).size(), 1)
 		"everywhere": return Vector2i(_worlds().filter(_begun).size(), Catalog.WORLDS.size())
 		"spare": return Vector2i(_solved().filter(_is_shortest).size(), 1)

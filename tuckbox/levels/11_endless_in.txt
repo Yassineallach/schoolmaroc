@@ -243,37 +243,6 @@ room E
 ##.##
 solution uuuurruldddddldrrrdruuuuuuruldluurulddddddl
 
-level in-18
-side
-twin T A
-eps E A
-room O
-########
-#..#...#
-#.A#...#
-#B.#...#
-#E.#...#
-#.p#...#
-#......#
-########
-room A
-##.##
-#*@.#
-T####
-#...#
-##.##
-room B
-#.#
-...
-###
-room E
-#####
-##..#
-.#..#
-##..#
-#####
-solution uulluuurddddldruuuulddrddrrurrdlllluulddddrrl
-
 level in-9
 side
 twin T A
@@ -331,8 +300,39 @@ room E
 ##.##
 solution rdldluuuurrullldllurrrldldduuuurrrddddrddluuuddddd
 
+level in-18
+side tough
+twin T A
+eps E A
+room O
+########
+#..#...#
+#.A#...#
+#B.#...#
+#E.#...#
+#.p#...#
+#......#
+########
+room A
+##.##
+#*@.#
+T####
+#...#
+##.##
+room B
+#.#
+...
+###
+room E
+#####
+##..#
+.#..#
+##..#
+#####
+solution uulluuurddddldruuuulddrddrrurrdlllluulddddrrl
+
 level in-20
-side
+side tough
 twin T A
 eps E A
 room O
@@ -358,7 +358,7 @@ room E
 solution luurddurrdlulddddlddruuuuuuuuluurddddruldddddlddruuuuuurulll
 
 level in-8
-side
+side tough
 twin T A
 eps E A
 room O

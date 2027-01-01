@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes screenshots for a visual check, at phone sizes, by driving the real game.
 ##   xvfb-run godot --path . --script tests/shots.gd -- OUT_DIR WIDTH HEIGHT STEP...
-## Steps: arrows, calm, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], solve:LEFT_OVER, last, do:METHOD, to_map, film:NAME:PICTURES:EVERY, ads (fake ones, all loaded), quiet (an hour of it), open_all, shot:NAME
+## Steps: arrows, calm, set:SETTING:VALUE, page:NAME (of the menu), scroll:DOWN, home, level:W:I, moves:urdl, frames:NAME:DIRECTION, wait:SECONDS, menu, awards[:SCROLL], ending, mine, editor[:FILE], hint, earn:IDS, levels:W[:I], solve:LEFT_OVER, last, do:METHOD, to_map, film:NAME:PICTURES:EVERY, ads (fake ones, all loaded), quiet (an hour of it), open_all, shot:NAME
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -32,6 +32,9 @@ func _run() -> void:
 		match s[0]:
 			"arrows": progress.arrows = true
 			"calm": progress.calm = true
+			"set": progress.set(s[1], str_to_var(s[2]))
+			"page": main._open_menu(s[1])
+			"scroll": main._menu._scroll.scroll_vertical = int(s[1])
 			"open_all": progress.open_all = true
 			"solved":
 				for i in mini(int(s[2]), catalog.levels(int(s[1])).size()):

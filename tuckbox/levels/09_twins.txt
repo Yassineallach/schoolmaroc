@@ -246,7 +246,7 @@ room A
 solution drrrruruullrrddddllldlulurrurdduldrrrruldl
 
 level twins-14
-side
+side tough
 twin T A
 room O
 #######
@@ -267,7 +267,7 @@ over O 5 3 *
 solution rrrddrululurrrdrrulllldrullulddldrrrdruluur
 
 level twins-21
-side
+side tough
 twin T A
 room O
 #########
@@ -288,7 +288,7 @@ room A
 solution ulllllurlldddrrrdlluuurruuullldrruldludllurdruuuruulddddldrrrrur
 
 level twins-15
-side
+side tough
 twin T A
 twin U A
 room O

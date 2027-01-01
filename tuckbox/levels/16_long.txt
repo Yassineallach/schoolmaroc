@@ -323,7 +323,7 @@ room A
 solution ulldddrrrllluurdulldrrurddlllrrruuldurrdlulddd
 
 level long-15
-side
+side tough
 room O
 #######
 #....@#
@@ -343,7 +343,7 @@ room A
 solution ulldddrrrllluurdulldrrurddllllurrdluldulldrurdduuurr
 
 level long-16
-side
+side tough
 room O
 #######
 #..#..#
@@ -369,7 +369,7 @@ room B
 solution rruuldddullluurddldrrrrudddulurluurdldrrrurddddlllrrruuullldd
 
 level long-19
-side
+side tough
 room O
 #######
 #.....#

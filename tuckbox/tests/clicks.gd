@@ -1,6 +1,6 @@
 extends SceneTree
 ## Works every control with real touch, mouse and key events and checks what happened.
-##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery|glitches|ads
+##   xvfb-run godot --path . --script tests/clicks.gd -- menus|map|play|pad|rules|rules2|sound|awards|proofs|hints|ending|maker|gallery|glitches|ads|more|lists
 
 var _main: Control
 var _mine: GDScript
@@ -50,6 +50,8 @@ func _run() -> void:
 		"gallery": await _gallery()
 		"glitches": await _glitches()
 		"ads": await _ads()
+		"more": await _more()
+		"lists": await _lists()
 		"map":
 			await _walk()
 			await _way_through()
@@ -65,8 +67,8 @@ func _menus() -> void:
 	_check("a locked world is shut", _named(_main, "Toy box, locked").disabled)
 	await _tap(_named(_main, "Settings"))
 	_check("menu button opens settings", _main._menu != null)
-	for key in ["Vibration", "Marks on boxes", "Arrow buttons", "Less movement", "Open all (test build)"]:
-		var field: String = {"Vibration": "vibration", "Marks on boxes": "shapes", "Arrow buttons": "arrows", "Less movement": "calm"}.get(key, "open_all")
+	for key in ["Vibration", "Marks on boxes", "Arrow buttons", "Less movement"]:
+		var field: String = {"Vibration": "vibration", "Marks on boxes": "shapes", "Arrow buttons": "arrows", "Less movement": "calm"}[key]
 		var was: bool = _progress.get(field)
 		await _tap(_named(_main._menu, key))
 		_check("%s switches" % key, _progress.get(field) != was)
@@ -113,6 +115,250 @@ func _menus() -> void:
 	await _tap(_named(_main, "Settings"))
 	await _key(KEY_ESCAPE)
 	_check("Escape shuts settings", _main._menu == null)
+
+
+func _page(name_of: String) -> Control:
+	if _main._menu == null:
+		await _tap(_named(_main, "Settings") if _named(_main, "Settings") else _named(_main, "Menu"))
+	await _tap_far(name_of)
+	return _main._menu
+
+
+## Scroll to it first, as a finger would.
+func _tap_far(text: String) -> void:
+	var control := _named(_main._menu, text)
+	if control == null:
+		_check("%s is there" % text, false)
+		return
+	_main._menu._scroll.ensure_control_visible(control)
+	await _wait(0.06)
+	await _tap(control)
+
+
+func _more() -> void:
+	print("More settings")
+	var menu: Control = await _page("More settings")
+	for key: String in ["Boxes side by side", "Lines between cells", "Flying chips", "Moving eyes", "Open every puzzle"]:
+		var field: String = {"Boxes side by side": "apart", "Lines between cells": "grid", "Flying chips": "flying", "Moving eyes": "eyes", "Open every puzzle": "open_all"}[key]
+		var was: bool = _progress.get(field)
+		await _tap_far(key)
+		_check("%s switches" % key, _progress.get(field) != was)
+		if field != "open_all":
+			await _tap_far(key)
+			_check("%s switches back" % key, _progress.get(field) == was)
+	_check("every puzzle is open, also far along", not _find(_main._screen, func(s: String) -> bool: return s.begins_with("Gallery,")).disabled)
+	await _tap_far("Open every puzzle")
+	_check("and shut again", _find(_main._screen, func(s: String) -> bool: return s.begins_with("Gallery,")).disabled)
+	menu._scroll.scroll_vertical = 0
+	await _wait(0.06)
+	await _slide(_named(menu, "Speed of zooming, at the far left none"), 0.0)
+	_check("zooming can be switched off", _progress.zoom_pace() == 0.0)
+	await _slide(_named(menu, "Speed of walking on while holding"), 0.0)
+	_check("walking on can be slow", _progress.hold == 0)
+	await _tap_far("Drawn as: Painted wood")
+	_check("the style goes on to the next", _progress.style == "letters" and _named(menu, "Drawn as: Letters") != null)
+	_progress.apart = true
+	_progress.save()
+	_progress.style = ""
+	_progress._ready()
+	_check("all of it is kept", _progress.apart and _progress.style == "letters" and _progress.zoom == 0 and _progress.hold == 0 and not _progress.open_all)
+	await _key(KEY_ESCAPE)
+	_check("Escape goes back one page", _main._menu != null and _named(_main._menu, "More settings") != null)
+	await _key(KEY_ESCAPE)
+
+	print("Styles and views in a level")
+	_progress.style = ""
+	_progress.apart = false
+	_progress.zoom = 2
+	_progress.hold = 3
+	_progress.open_all = true
+	var at := _level("enter-1")
+	_main._open_game(at.x, at.y, Rect2())
+	await _wait(0.5)
+	var game: Control = _main._screen
+	await _step(game, "urdl".find(_solution(game)[0]))
+	var place: Array = game.puzzle.snapshot()
+	await _page("More settings")
+	await _tap_far("Drawn as: Painted wood")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_ESCAPE)
+	_check("a level changes its style at once", "_under" in game.board and game.puzzle.snapshot() == place and game.board.get_index() == 0)
+	for c: String in _solution(game).substr(1):
+		await _step(game, "urdl".find(c))
+	await _wait(0.5)
+	_check("and is solved in it", game._solved_box.visible)
+	at = _level("gallery-4")
+	_main._open_game(at.x, at.y, Rect2())
+	await _wait(0.5)
+	_check("a level with a style of its own keeps it", _main._screen._style == _main._screen.level().style and _main._screen._style != "letters")
+	_progress.style = ""
+	_progress.apart = true
+	_progress.speed = 4
+	for id in ["enter-1", "itself-1", "mirror-1", "in-1", "out-1", "twins-1", "swallow-1", "company-1", "walls-1", "long-1"]:
+		at = _level(id)
+		_main._open_game(at.x, at.y, Rect2())
+		await _wait(0.45)
+		game = _main._screen
+		var ok := true
+		for c: String in _solution(game):
+			game._press("urdl".find(c))
+			while game.board.is_animating():
+				await process_frame
+			await process_frame
+			var here: int = game.puzzle.player_room()
+			var spot: Vector4 = game.board._rooms_at.get(here, Vector4.ZERO)
+			var wide: float = game.board._crop(here).z * spot.z
+			ok = ok and spot.z > 8.0 and wide <= game.size.y + 1.0 and not game.board._cam_from.is_zero_approx()
+		_check("%s is solved with its boxes side by side" % id, ok and game.puzzle.is_solved())
+	await _wait(0.4)
+	_progress.apart = false
+
+	print("No zooming, slow and quick holding")
+	_progress.speed = 1
+	_progress.zoom = 0
+	at = _level("enter-1")
+	_main._open_game(at.x, at.y, Rect2())
+	await _wait(0.45)
+	game = _main._screen
+	var longest := 0.0
+	var still := true
+	for c: String in _solution(game):
+		var room: int = game.puzzle.player_room()
+		game._press("urdl".find(c))
+		longest = maxf(longest, game.board._duration)
+		if game.puzzle.player_room() != room:
+			still = still and game.board._cam_from.is_equal_approx(game.board._full_frame())
+		while game.board.is_animating():
+			await process_frame
+	_check("without zooming the view cuts", still and longest <= 0.121)
+	await _wait(0.5)
+	_progress.zoom = 2
+	var steps := []
+	for hold in [0, 4]:
+		_progress.hold = hold
+		_progress._solved = {}
+		at = _level("push-13")
+		_progress._resume = {}
+		_main._open_game(at.x, at.y, Rect2())
+		await _wait(0.5)
+		game = _main._screen
+		var open := 0
+		for d in 4:
+			var trial: RefCounted = load("res://src/core/level_file.gd").build(game.level())
+			var n := 0
+			while trial.step(d) != null and n < 9:
+				n += 1
+			if n > open:
+				open = n
+				steps.resize(maxi(steps.size(), 2))
+				steps[0 if hold == 0 else 1] = d
+		game._hold(steps[0 if hold == 0 else 1])
+		game._press(steps[0 if hold == 0 else 1])
+		await _wait(0.5)
+		game.release_all()
+		steps[0 if hold == 0 else 1] = game.puzzle.move_count()
+		await _wait(0.3)
+	_check("holding goes at the speed that was set, %s steps" % [steps], steps[1] > steps[0])
+	_progress.hold = 3
+	_progress.flying = false
+	game.refresh()
+	game.undo()
+	await _wait(0.3)
+	game._press(game.puzzle.DIRS.find(game.puzzle.DIRS[0]))
+	game.board.celebrate(true)
+	_check("with the chips off nothing flies", game.board.sparks._flying == 0 and game.board._chips.is_empty())
+	_progress.flying = true
+
+
+## The world list, tough extras, keys of one's own, and progress taken along.
+func _lists() -> void:
+	print("All worlds")
+	await _tap(_named(_main, "All worlds"))
+	_check("the list opens", _main._menu != null and _starts(_main._menu, "Blocks, 0 of 13") != null)
+	_check("a shut world is shut there too", _named(_main._menu, "Trays, locked").disabled)
+	await _key(KEY_ESCAPE)
+	_check("Escape closes it", _main._menu == null)
+	_progress.open_all = true
+	_main._screen.refresh()
+	await _tap(_named(_main, "All worlds"))
+	await _tap_far(_starts(_main._menu, "Gallery,").accessibility_name)
+	await _wait(0.5)
+	_check("a tap goes straight there", _main._menu == null and _main._screen.world_here() == 26)
+	await _tap(_named(_main, "All worlds"))
+	await _tap_far(_starts(_main._menu, "Toy box,").accessibility_name)
+	await _wait(0.5)
+	_check("also out of another world", _main._screen.world_here() == 1)
+	_check("it has tough extras", _named(_main, "Extra 6, tough, open") != null and _named(_main, "Extra 1, open") != null)
+	await _touch(_named(_main, "Extra 6, tough, open").get_global_rect().get_center())
+	await _wait(0.5)
+	_check("and they can be played", _main._screen.get("index") == 14)
+	_progress.mark_solved(_main._screen.level().id, 99)
+	load("res://src/core/achievements.gd").review()
+	_check("solving one is an achievement", _progress.has_earned("tough"))
+
+	print("Keys")
+	var keys: GDScript = load("res://src/core/keys.gd")
+	await _page("More settings")
+	await _tap_far("Keys and buttons")
+	await _tap_far("Undo, key Z or U")
+	await _key(KEY_K)
+	_check("a key can be changed", keys.of("undo", false) == [KEY_K] and _named(_main._menu, "Undo, key K") != null)
+	await _tap_far("Hint, key H")
+	await _key(KEY_K)
+	_check("one that was taken is swapped", keys.of("hint", false) == [KEY_K] and keys.of("undo", false) == [KEY_H])
+	await _tap_far("Redo, key Y")
+	await _key(KEY_ESCAPE)
+	_check("Escape leaves it as it was", keys.of("redo", false) == [KEY_Y] and _main._menu != null)
+	_progress._ready()
+	_check("they are kept", keys.of("undo", false) == [KEY_H])
+	_check("nonsense in a save is left out", keys.read({"undo": ["x"], "redo": 7, "hint": [KEY_ESCAPE], "up": []}, false).is_empty())
+	_main._close_menu()
+	await _wait(0.3)
+	_main._open_game(0, 1, Rect2())
+	await _wait(0.5)
+	var game: Control = _main._screen
+	await _step(game, "urdl".find(_solution(game)[0]))
+	await _key(KEY_Z)
+	_check("the old key does nothing", game.puzzle.move_count() == 1)
+	await _key(KEY_H)
+	_check("the new one undoes", game.puzzle.move_count() == 0)
+	await _page("More settings")
+	load("res://src/ui/walk_screen.gd").by_pad = true  # as if there were one
+	await _tap_far("Keys and buttons")
+	await _tap_far("Redo, button RB")
+	await _button(JOY_BUTTON_A)
+	_check("so can a button", keys.of("redo", true) == [JOY_BUTTON_A])
+	await _tap_far("As they were")
+	_check("and all go back", not keys.are_changed() and keys.of("undo", true).size() == 2)
+	_main._close_menu()
+	await _wait(0.3)
+
+	print("Progress taken along")
+	var luggage: GDScript = load("res://src/core/luggage.gd")
+	_progress._solved = {"push-1": 30, "push-11": 0, "enter-1": 90}
+	_progress._helped = {"enter-1": true}
+	_progress._earned = {"in": true}
+	var text: String = luggage.pack()
+	_progress._solved = {"push-1": 99, "carry-1": 50}
+	_progress._helped = {}
+	_progress._earned = {"eat": true}
+	_check("it is taken in from a message", luggage.take_in("Here you go:\n%s\nbye!" % text) == 3)
+	_check("the better result stays", _progress.best("push-1") == 30 and _progress.best("carry-1") == 50 and _progress.is_solved("push-11"))
+	_check("helped ones are still helped", _progress.was_helped("enter-1") and not _progress.was_helped("push-1"))
+	_check("achievements come along", _progress.has_earned("in") and _progress.has_earned("eat"))
+	_check("a second time adds nothing", luggage.take_in(text) == 0)
+	var bad := ["", "hello", luggage.STAMP, luggage.STAMP + "AAAA.", luggage.STAMP + "H4sIAAAAAAAAAAAAAAAAAAAAAAAA.", text.substr(0, 60), text.replace("H4s", "H5s")]
+	_check("nonsense is refused", bad.all(func(t: String) -> bool: return luggage.take_in(t) == -1))
+	var made_up: String = luggage.STAMP + Marshalls.raw_to_base64(JSON.stringify({"solved": {"push-14": -1, "no-such": 5, "push-15": "x", "push-16": -3}, "helped": [], "earned": ["all-of-it"]}).to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP)) + "."
+	luggage.take_in(made_up)
+	_check("impossible results count as solved, unknown ones not at all", _progress.is_solved("push-14") and _progress.best("push-14") == 0 and not _progress.is_solved("no-such") and not _progress.is_solved("push-15") and not _progress.has_earned("all-of-it"))
+	_main._open_map(Vector2i(-1, -1), true)
+	await _wait(0.5)
+	await _page("More settings")
+	await _tap_far("Copy my progress")
+	_progress._solved = {}
+	await _tap_far("Paste progress")
+	_check("copy and paste work from the menu", _progress.best("push-1") == 30 and _main._menu._carried.visible)
 
 
 func _awards() -> void:
@@ -182,10 +428,10 @@ func _awards() -> void:
 
 	print("  The list")
 	await _tap(_named(_main._screen, "Menu"))
-	await _tap(_starts(_main._menu, "Achievements: %d of 26" % list.earned_count()))
+	await _tap(_starts(_main._menu, "Achievements: %d of 27" % list.earned_count()))
 	_check("the button opens the list", _main._menu._page == "awards")
 	var lines := _lines(_main._menu)
-	_check("every achievement has its line", lines.size() == 26)
+	_check("every achievement has its line", lines.size() == 27)
 	_check("an unfound surprise is not given away", lines.any(func(s: String) -> bool: return s == "Still to find. Look in Company. Not yet") and not lines.any(func(s: String) -> bool: return s.contains("friend")))
 	var scroll: ScrollContainer = _main._menu._scroll
 	Input.emulate_touch_from_mouse = true  # lists only follow a finger where there is a touchscreen
@@ -1094,8 +1340,8 @@ func _walk() -> void:
 	await _tap(first)
 	await _wait(0.4)
 	_check("tapping a world goes in", map.world_here() == 0)
-	_check("extras start locked", _named(_main, "Extra 4, locked").disabled)
-	await _touch(_named(_main, "Extra 4, locked").get_global_rect().get_center())
+	_check("extras start locked", _named(_main, "Extra 4, tough, locked").disabled)
+	await _touch(_named(_main, "Extra 4, tough, locked").get_global_rect().get_center())
 	_check("a locked level does not open", _main._screen == map)
 	await _tap(_named(_main, "Back to the worlds"))
 	await _wait(0.4)
@@ -1153,7 +1399,7 @@ func _way_through() -> void:
 	_main._screen.refresh()
 	await _tap(_starts(_main, "Blocks,"))
 	await _wait(0.5)
-	_check("the main path opens the extras", _named(_main, "Extra 4, open") != null)
+	_check("the main path opens the extras", _named(_main, "Extra 4, tough, open") != null)
 	await _tap(_named(_main, "Back to the worlds"))
 	await _wait(0.5)
 	_check("Play leaves the extras for later", _named(_main, "Play Toy box 1") != null)

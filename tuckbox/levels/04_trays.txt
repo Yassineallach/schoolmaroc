@@ -181,45 +181,6 @@ room A
 over O 1 1 *
 solution uuuuuuuuurdddddrdddluuuuruululddurdrdldrurrrr
 
-level tray-16
-side
-room O
-#########
-#.......#
-#.......#
-#A*....p#
-#####...#
-#.......#
-#.......#
-#.......#
-#########
-room A
-....*
-y...@
-.....
-y....
-.....
-over O 1 3 *
-solution llllllddlllluuurrrrruulddldlurdrrdruruulddldrrr
-
-level tray-13
-side
-room O
-#######
-##@p..#
-##....#
-#.....#
-##....#
-##*A..#
-#######
-room A
-#####
-...**
-.....
-.....
-.y.y.
-solution rddddlldlllldrrrurrurrdllluldldrdruururrdllldlurruuuul
-
 level tray-17
 side
 room O
@@ -247,8 +208,47 @@ room B
 over O 1 1 *
 solution ddllllllddrrrdddddldrrrrurrdlllllldluuuuuuuuuruuldldrrlll
 
+level tray-16
+side tough
+room O
+#########
+#.......#
+#.......#
+#A*....p#
+#####...#
+#.......#
+#.......#
+#.......#
+#########
+room A
+....*
+y...@
+.....
+y....
+.....
+over O 1 3 *
+solution llllllddlllluuurrrrruulddldlurdrrdruruulddldrrr
+
+level tray-13
+side tough
+room O
+#######
+##@p..#
+##....#
+#.....#
+##....#
+##*A..#
+#######
+room A
+#####
+...**
+.....
+.....
+.y.y.
+solution rddddlldlllldrrrurrurrdllluldldrdruururrdllldlurruuuul
+
 level tray-18
-side
+side tough
 room O
 ########
 #....p.#

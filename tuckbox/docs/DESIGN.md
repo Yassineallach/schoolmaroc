@@ -47,7 +47,7 @@ Music and sounds each have a volume bar, painted like the switches, where nothin
 hit with a thumb, and the sound changes while the finger moves. A game controller reaches everything. The words on
 the board and in the settings name its buttons once one is used, since nothing else would give them away.
 
-There are 26 achievements (`src/core/achievements.gd`): 12 surprises to come across and 14 things to do. The original has
+There are 27 achievements (`src/core/achievements.gd`): 12 surprises to come across and 15 things to do. The original has
 about 20, mostly surprises too. The names, the pictures and most of the ideas are ours.
 
 - A surprise not found yet shows only the world to look in. Finding out what a box can do is the game, so the list must not tell.
@@ -133,3 +133,23 @@ Nothing makes the player wait: the next move starts while the last one is still 
 | At most 140 pieces in the air, made once and used again | No stutter on a weak phone |
 
 Health, lives, enemies, pickups, a score and "game over" are left out: the game has none, and adding them would change what it is.
+
+## The last gaps to the original, closed in 0.19.0
+
+Found by comparing once more with what is published about the original: its store page, its update notes, an
+accessibility report, its achievements and what players ask about it. Nobody here has played it.
+
+| Decision | Reason |
+|---|---|
+| A page "More settings" behind the first one | Most players never need these, so the first page stays short |
+| "Boxes side by side": every box is laid out by itself and nothing zooms | The original added such a view for players who get sick from the endless nesting. It also helps to see all boxes at once |
+| "Drawn as": any puzzle as painted wood, letters, pencil or plain blocks | The original shows any puzzle as letters. Levels of the Gallery keep their own style, since that is what they are about |
+| "Zoom" from none to fast, and "Holding" from slow to fast | Speed of the view and of walking on are two things, and apart from the speed of a step |
+| "Lines between cells", "Flying chips", "Moving eyes" | Each can disturb or help, so each has its own switch. "Less movement" still turns everything down at once |
+| "Open every puzzle" for everybody | Somebody who is stuck for good can go on. Results are kept as usual |
+| "Keys and buttons" | For hands and keyboards that differ. A key that is already taken changes places. Stick, cross, Start and Escape stay, so nobody gets locked out of the menu |
+| The harder three of the six extras in a world are "tough", with a red edge and horns. The others have a pale blue edge | The original has two kinds as well. Picked by the length of the shortest solution and by how often it goes from one box to another. The horns are there for whoever does not see red |
+| "All worlds", a list on the map | From one end of the map to the other is a long walk |
+| "Copy my progress" and "Paste progress" | In place of saves in a cloud, which would need a developer account. Of two results the better one stays, so pasting can never lose anything |
+
+Still different on purpose or for later: the worlds are more equal in size, the rooms smaller, there is only English, and nobody has play-tested it.

@@ -120,6 +120,10 @@ func _draw() -> void:
 			draw_line(c + Vector2(-0.4, 0) * s, c + Vector2(0.4, 0) * s, color, w * 1.15)
 			if glyph == "bigger":
 				draw_line(c + Vector2(0, -0.4) * s, c + Vector2(0, 0.4) * s, color, w * 1.15)
+		"worlds":
+			for y in [-0.24, 0.24]:
+				for x in [-0.24, 0.24]:
+					draw_rect(Rect2(c + Vector2(x - 0.17, y - 0.17) * s, Vector2.ONE * 0.34 * s), color)
 		"more":
 			for x in [-0.36, 0.0, 0.36]:
 				draw_circle(c + Vector2(x, 0) * s, s * 0.12, color, true, -1.0, true)

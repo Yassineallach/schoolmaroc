@@ -23,6 +23,8 @@ const BIG_EXTRAS: Array[Vector2i] = [Vector2i(5, 13), Vector2i(6, 13), Vector2i(
 
 const DETAIL := 24.0  # cells smaller than this are drawn plainly, to keep the outer view cheap
 
+const SIDE := Color("8fc1e8")
+
 const WAIT := 0.5  # after coming back to the map, before it shows what is new there
 const RATTLE := 0.34  # a padlock before it gives
 const MOST_NEWS := 8  # more than this at once is a setting, not something the player did
@@ -43,6 +45,7 @@ var _big_middle := Vector2.ONE * BIG * 0.5  # the same inside a big room
 var _marks := Control.new()  # ticks and rings, above the previews
 var _ticks: Array[Rect2] = []
 var _tick_sizes: Array[float] = []
+var _toughs: Array[Rect2] = []
 var _ring := Rect2()
 var _news := {}  # box -> how long its padlock has been giving way. Until then it still looks shut
 var _new_ticks := {}  # box -> how long ago it was ticked
@@ -373,7 +376,7 @@ func prepare_previews() -> void:
 		var box := box_for(here, i)
 		if _previews.has(box) or not is_open(box):
 			continue
-		var view := Dress.board(Catalog.levels(here)[i].style)
+		var view := Dress.board(Dress.style_of(Catalog.levels(here)[i]))
 		view.preview = true
 		view.shapes = shapes
 		view.size = Vector2(200, 200)
@@ -397,6 +400,7 @@ func _draw() -> void:
 	box_rects.clear()
 	_ticks.clear()
 	_tick_sizes.clear()
+	_toughs.clear()
 	_ring = Rect2()
 	super()
 	_marks.queue_redraw()
@@ -497,7 +501,7 @@ func _draw_wall_block(b: int, rect: Rect2, color: Color) -> void:
 		super(b, rect, color)
 		return
 	var s := rect.size.x
-	var edge := Palette.PLAYER if _is_branch(b) else color
+	var edge := _edge_of(b, color)
 	if not _looks_open(b):
 		_round(rect.grow(-s * 0.05), edge.darkened(0.45), s * 0.1)
 		_round(rect.grow(-s * 0.12), Palette.deep(color, 0.12), s * 0.06)
@@ -508,6 +512,8 @@ func _draw_wall_block(b: int, rect: Rect2, color: Color) -> void:
 	_show_preview(b, Rect2(rect.position + Vector2(0.09, 0.06) * s, Vector2.ONE * s * 0.82))
 	if spots[b] == next:
 		_ring = _bend * rect
+	if s > 30.0 and Catalog.is_tough(spots[b].x, spots[b].y):
+		_toughs.push_back(_bend * rect)
 	if _solved.has(b):
 		var k := 1.0
 		if _new_ticks.has(b):  # stamped on
@@ -518,7 +524,13 @@ func _draw_wall_block(b: int, rect: Rect2, color: Color) -> void:
 			_tick_sizes.push_back(k)
 
 
-## An extra off to the side of the main path has a red edge.
+## An extra off to the side of the main path has a pale blue edge, and a tough one a red one.
+func _edge_of(b: int, color: Color) -> Color:
+	if not _is_branch(b):
+		return color
+	return Palette.PLAYER if Catalog.is_tough(spots[b].x, spots[b].y) else SIDE
+
+
 func _is_branch(b: int) -> bool:
 	return spots[b].y >= Catalog.main_count(spots[b].x) and Catalog.main_count(spots[b].x) > 0
 
@@ -545,7 +557,7 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 		for i in Catalog.levels(r - 1).size():
 			var b := box_for(r - 1, i)
 			var lid := Rect2(origin + Vector2(cell_of_level(r - 1, i)) * cell, Vector2.ONE * cell)
-			var edge := Palette.PLAYER if _is_branch(b) else color
+			var edge := _edge_of(b, color)
 			draw_rect(lid.grow(-cell * 0.08), edge if _solved.has(b) else edge.darkened(0.45))
 			if _previews.has(b):
 				box_rects[b] = lid
@@ -560,6 +572,11 @@ func _draw_marks() -> void:
 		if _beat < BEAT_TIME:  # it breathes now and then, together with the player
 			out += 0.05 * sin(PI * _beat / BEAT_TIME)
 		_marks.draw_rect(_ring.grow(_ring.size.x * out), Palette.BONE, false, maxf(2.0, _ring.size.x * 0.055))
+	for rect in _toughs:  # two horns, so that the red edge is not the only sign
+		var s := rect.size.x
+		for side: float in [0.24, 0.76]:
+			var foot := rect.position + Vector2(side, 0.05) * s
+			_marks.draw_colored_polygon(PackedVector2Array([foot + Vector2(-0.1, 0) * s, foot + Vector2((side - 0.5) * 0.24, -0.17) * s, foot + Vector2(0.1, 0) * s]), Palette.PLAYER)
 	for i in _ticks.size():
 		var s := _ticks[i].size.x
 		var c := _ticks[i].position + Vector2(0.83, 0.77) * s

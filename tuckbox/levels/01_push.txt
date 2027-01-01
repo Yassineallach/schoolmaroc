@@ -108,33 +108,6 @@ room O
 ########
 solution drrrruuldrdluuuurdddldlluluurddlldrr
 
-level push-13
-side
-room O
-########
-#...#..#
-#...#..#
-#...#..#
-#...#..#
-#yp.#yy#
-#*.@*.*#
-########
-solution dlurrdrrruuldrdluuuurdddldllulldruuulddrdr
-
-level push-19
-side
-room O
-########
-#..##.*#
-#..##y*#
-#..##.p#
-#..##.y#
-#....y.#
-#.....*#
-########
-over O 6 3 @
-solution lddrdluuuruuldrddlddruuuulddrddllurdrulllldrrruruu
-
 level push-20
 side
 room O
@@ -149,8 +122,35 @@ room O
 over O 2 1 @
 solution ullldldddruluurrrurrddlurulldlllddrulurrrurrddluruldlllu
 
+level push-13
+side tough
+room O
+########
+#...#..#
+#...#..#
+#...#..#
+#...#..#
+#yp.#yy#
+#*.@*.*#
+########
+solution dlurrdrrruuldrdluuuurdddldllulldruuulddrdr
+
+level push-19
+side tough
+room O
+########
+#..##.*#
+#..##y*#
+#..##.p#
+#..##.y#
+#....y.#
+#.....*#
+########
+over O 6 3 @
+solution lddrdluuuruuldrddlddruuuulddrddllurdrulllldrrruruu
+
 level push-21
-side
+side tough
 room O
 ########
 #*.....#
@@ -161,4 +161,3 @@ room O
 #*.....#
 ########
 solution dllllurdrrrudlllurdrrudllurdruuruuullllrrrrdllllrrrdddrdllllul
-

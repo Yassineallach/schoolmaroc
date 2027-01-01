@@ -77,6 +77,11 @@ static func is_side(world: int, index: int) -> bool:
 	return levels(world)[index].side
 
 
+## The harder half of a world's extras.
+static func is_tough(world: int, index: int) -> bool:
+	return levels(world)[index].tough
+
+
 static func main_count(world: int) -> int:
 	if not _mains.has(world):
 		_mains[world] = levels(world).filter(func(level: Dictionary) -> bool: return not level.side).size()
@@ -97,6 +102,14 @@ static func finished_worlds() -> int:
 		elif w == 0:
 			return 0
 	return count
+
+
+## Solved puzzles of all worlds together, and how many there are.
+static func all_solved() -> Vector2i:
+	var out := Vector2i.ZERO
+	for w in WORLDS.size():
+		out += Vector2i(solved_count(w, false) + solved_count(w, true), levels(w).size())
+	return out
 
 
 static func is_complete(world: int) -> bool:

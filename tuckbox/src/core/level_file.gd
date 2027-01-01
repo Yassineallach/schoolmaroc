@@ -21,7 +21,7 @@ static func parse(text: String) -> Array[Dictionary]:
 		var word := line.split(" ", false)
 		match word[0]:
 			"level":
-				level = {"id": word[1], "rooms": [], "decls": {}, "marks": {"flip": [], "eyes": [], "player": []}, "rules": [], "over": [], "side": false, "style": "", "title": "", "solution": ""}
+				level = {"id": word[1], "rooms": [], "decls": {}, "marks": {"flip": [], "eyes": [], "player": []}, "rules": [], "over": [], "side": false, "tough": false, "style": "", "title": "", "solution": ""}
 				out.push_back(level)
 			"room":
 				level.rooms.push_back({"name": word[1], "rows": []})
@@ -37,6 +37,7 @@ static func parse(text: String) -> Array[Dictionary]:
 				level.title = line.substr(6).strip_edges()
 			"side":
 				level.side = true
+				level.tough = word.size() > 1 and word[1] == "tough"
 			"over":
 				level.over.push_back([word[1], int(word[2]), int(word[3]), word[4]])
 			"solution":

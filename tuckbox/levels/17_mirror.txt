@@ -274,7 +274,7 @@ room A
 solution uurruruudulddlurulluludrdrrlruuldurrlldluurullulu
 
 level mirror-20
-side
+side tough
 flip A
 room O
 #######
@@ -299,7 +299,7 @@ room B
 solution lddruulurrrddduuurulddddlddruuuuurululdrdlldllurrr
 
 level mirror-9
-side
+side tough
 flip B
 room A
 ###.###
@@ -318,7 +318,7 @@ room B
 solution urruuuudddddddrrdddddrdllulddddddddrddluuudrdrrlruuldlldrrr
 
 level mirror-21
-side
+side tough
 flip A
 room O
 ########

@@ -37,6 +37,7 @@ func _next() -> void:
 	if _todo.is_empty():
 		return
 	var news: Dictionary = _todo.pop_front()
+	_sparks.off = not Progress.flying
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	var badge := Badge.make(news.like, true, 72.0)

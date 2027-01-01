@@ -69,7 +69,7 @@ func _draw_face(rect: Rect2) -> void:
 	var s := rect.size.x
 	for side: float in [-1.0, 1.0]:
 		var tall := 0.06 if _happy > 0.0 or _blink > 0.0 and not preview else 0.2
-		draw_rect(Rect2(rect.position + (Vector2(0.5 + side * 0.17 - 0.06, 0.5 - tall * 0.5) + _look * 0.07) * s, Vector2(0.12, tall) * s), LINE)
+		draw_rect(Rect2(rect.position + (Vector2(0.5 + side * 0.17 - 0.06, 0.5 - tall * 0.5) + _gaze() * 0.07) * s, Vector2(0.12, tall) * s), LINE)
 
 
 func _draw_rim(rect: Rect2, _color: Color) -> void:

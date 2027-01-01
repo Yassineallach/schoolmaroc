@@ -37,7 +37,8 @@ func _press(_d: int, _fresh := true) -> void:
 	pass
 
 
-func _other_key(_code: Key, _echo: bool) -> void:
+## What a key does, other than walking. See Keys.
+func _act(_action: String, _echo: bool) -> void:
 	pass
 
 
@@ -49,6 +50,16 @@ func _pad_button(_button: JoyButton, _echo: bool) -> bool:
 ## Words that name the controls have changed.
 func _controls_changed() -> void:
 	pass
+
+
+## The settings that have to do with how things look and move.
+func tune_board() -> void:
+	board.shapes = Progress.shapes
+	board.calm = Progress.calm
+	board.pace = Progress.pace()
+	board.zoom = Progress.zoom_pace()
+	board.flying = Progress.flying
+	board.eyes = Progress.eyes
 
 
 # ---- layout ---------------------------------------------------------------------
@@ -77,6 +88,8 @@ func lay_out_board() -> Rect2:
 	board.size = size
 	var half := minf(size.x * 0.5 - safe.position.x - SMALL, side.position.x - size.x * 0.5) - GAP
 	board.focus = Rect2(size.x * 0.5 - half, 0, half * 2.0, size.y)
+	var left := safe.position.x + SMALL + GAP
+	board.between = Rect2(left, 0, side.position.x - GAP - left, size.y)
 	board.queue_redraw()
 	_side = side
 	return side
@@ -142,17 +155,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_key(event: InputEventKey) -> void:
-	var d := -1
-	var code := event.physical_keycode if event.physical_keycode else event.keycode
-	match code:
-		KEY_UP, KEY_W: d = 0
-		KEY_RIGHT, KEY_D: d = 1
-		KEY_DOWN, KEY_S: d = 2
-		KEY_LEFT, KEY_A: d = 3
-		_:
-			if event.pressed:
-				_other_key(code, event.echo)
-			return
+	var action := Keys.action_for(event.physical_keycode if event.physical_keycode else event.keycode, false)
+	var d := Keys.WAYS.find(action)
+	if d < 0:
+		if event.pressed and action != "":
+			_act(action, event.echo)
+		return
 	if done:
 		return  # arrows move between the buttons of the solved panel
 	get_viewport().set_input_as_handled()
@@ -272,7 +280,9 @@ func _process(delta: float) -> void:
 	if _held_dir < 0 or paused or done:
 		return
 	_held_for += delta
-	if _held_for >= NEXT_REPEAT / Progress.pace():
+	if _held_for >= Progress.HOLDS[Progress.hold] / Progress.pace():
 		_held_for = 0.0
 		if not board.is_animating():
+			board.hurry = maxf(1.0, BoardView.STEP_TIME / Progress.HOLDS[Progress.hold])
 			_press(_held_dir, false)
+			board.hurry = 1.0

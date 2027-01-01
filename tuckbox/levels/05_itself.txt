@@ -145,18 +145,6 @@ room A
 ###.###
 solution dluulluuuuuulurrrrrrdruurulllul
 
-level itself-8
-side
-room A
-#######
-#*A.y.#
-#@....#
-#*.#...
-#*p..y#
-#.....#
-###.###
-solution rrdruluulullluuldduulllluldrddlrulllrddd
-
 level itself-19
 side
 room A
@@ -194,18 +182,6 @@ room A
 #######
 solution uuuulldrdllulldrrrluulluudurrdlulddddrddlulurrlll
 
-level itself-21
-side
-room A
-###.###
-#**...#
-#####.#
-#@y.y.#
-#..p..#
-#..A.*#
-#######
-solution llurrdldrrurudllurdrddrrddduuullrrdddduuuulluuullll
-
 level itself-22
 side
 twin T A
@@ -228,8 +204,32 @@ room A
 ###.###
 solution rddduuuuulldrurdddlddruuuulurrrldddddruuuuuulurrdruddddd
 
+level itself-8
+side tough
+room A
+#######
+#*A.y.#
+#@....#
+#*.#...
+#*p..y#
+#.....#
+###.###
+solution rrdruluulullluuldduulllluldrddlrulllrddd
+
+level itself-21
+side tough
+room A
+###.###
+#**...#
+#####.#
+#@y.y.#
+#..p..#
+#..A.*#
+#######
+solution llurrdldrrurudllurdrddrrddduuullrrdddduuuulluuullll
+
 level itself-9
-side
+side tough
 room A
 #########
 #...*...#

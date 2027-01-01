@@ -284,7 +284,7 @@ room B
 solution urrdllllrulddduuuddddldrurdddduuurluudldrdruuuu
 
 level house-9
-side
+side tough
 rule extrude
 room O
 #######
@@ -307,7 +307,7 @@ room B
 solution ddddduuudddrdluldrrdlulddddrullruruulddrrlldduuuru
 
 level house-20
-side
+side tough
 rule extrude
 room O
 #######
@@ -326,7 +326,7 @@ room A
 solution uulurrrruudrdrrdlulurrruruuddldrrrrrluluudldruurdddrdlllrrrrr
 
 level house-11
-side
+side tough
 rule extrude
 room O
 ########

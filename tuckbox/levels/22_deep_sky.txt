@@ -288,8 +288,41 @@ room F
 over A 2 2 @
 solution dlurulluldrrddlurululdddrdrrl
 
-level deep-9
+level deep-6
 side
+twin T A
+eps E A
+twin U A
+eps F A 2
+room O
+######
+#F.E.#
+#p##A#
+#.##.#
+#....#
+######
+room A
+##.##
+#@..#
+#*y.#
+#####
+##T##
+room E
+##.##
+#...#
+.###.
+#####
+##U##
+room F
+##.##
+##..#
+.#...
+##..#
+##.##
+solution uuurrrrllldlddddrrruuuuruuldddddddrdlul
+
+level deep-9
+side tough
 twin T A
 eps E A
 twin U A
@@ -324,41 +357,8 @@ room F
 #####
 solution rdddlllluuddrrrrddddrdlulddrdlll
 
-level deep-6
-side
-twin T A
-eps E A
-twin U A
-eps F A 2
-room O
-######
-#F.E.#
-#p##A#
-#.##.#
-#....#
-######
-room A
-##.##
-#@..#
-#*y.#
-#####
-##T##
-room E
-##.##
-#...#
-.###.
-#####
-##U##
-room F
-##.##
-##..#
-.#...
-##..#
-##.##
-solution uuurrrrllldlddddrrruuuuruuldddddddrdlul
-
 level deep-7
-side
+side tough
 twin T A
 eps E A
 twin U A
@@ -394,7 +394,7 @@ room F
 solution ulllldddurrdlllulldurrdluldddddddrdluld
 
 level deep-8
-side
+side tough
 inf I A
 inf J A 2
 room A

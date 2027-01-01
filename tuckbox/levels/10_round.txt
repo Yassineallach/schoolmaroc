@@ -219,7 +219,7 @@ over A 3 2 *
 solution uullddrdduuuuuurudllurdruuuulurdruuruulddduur
 
 level round-19
-side
+side tough
 room A
 ###.###
 #...B.#
@@ -237,7 +237,7 @@ room B
 solution uruldddldddluuuudddddurrdlulddddrdulldrurdddlddruurdddrrdd
 
 level round-20
-side
+side tough
 room A
 ###y###
 #..B..#
@@ -257,7 +257,7 @@ over A 3 1 *
 solution dddluurdddrddlrululddddduuldruuuuruuullddrdduuruuuluuulldrurdd
 
 level round-15
-side
+side tough
 room A
 #######
 #.....#

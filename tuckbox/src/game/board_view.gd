@@ -48,6 +48,8 @@ class Jolt:
 @export var preview := false
 ## The part of the view the current room is fitted into. The surroundings fill the rest.
 var focus := Rect2()
+## All there is between the buttons, for rooms laid out side by side.
+var between := Rect2()
 
 var puzzle: Puzzle
 var scheme := 0  # which of the palette's coats of paint
@@ -55,6 +57,16 @@ var shapes := true
 var calm := false  # reduce motion
 var pace := 1.0  # how much faster than usual things move
 var pointed := -1  # a box to point out, for a hint
+var zoom := 1.0  # how much faster than usual the view goes in and out of boxes. At 0 it cuts
+var hurry := 1.0  # the same as pace, for one move
+var apart := false  # every room laid out by itself, and no zooming
+var grid := false  # lines between the cells
+var eyes := true  # they look where they go, and blink
+var flying := true:  # chips, stars and rings
+	set(value):
+		flying = value
+		if sparks:
+			sparks.off = not value
 
 var _ways := PackedInt32Array()  # the boxes the player has just gone into, innermost first, if one is a twin
 var _player_depth := 0  # how many rooms round the one the player is in are drawn too
@@ -117,6 +129,7 @@ func _ready() -> void:
 		sparks.where = func(r: int) -> Vector4: return _rooms_at.get(r, Vector4.ZERO)
 		sparks.light = _shine()
 		sparks.ink = _shade()
+		sparks.off = not flying
 		add_child(sparks)
 	set_process(not preview)
 
@@ -158,6 +171,11 @@ func _still() -> void:
 		sparks.clear()
 
 
+## What changes rooms is simply there, instead of swelling or shrinking across the view.
+func _cuts() -> bool:
+	return calm or apart or zoom <= 0.0
+
+
 func is_animating() -> bool:
 	return _t < 1.0
 
@@ -183,7 +201,7 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 	_ways.clear()
 	_doors.clear()
 	for travel in _whole_journeys(outcome.travels):
-		if not (calm and travel.changed_room):  # nothing swells or shrinks across the view
+		if not (_cuts() and travel.changed_room):
 			_from[travel.box] = travel.from_rect
 			if not travel.into.is_empty():
 				_doors[travel.box] = puzzle.box_of(puzzle.pos[travel.box].x) if travel.jumped else travel.into[-1]
@@ -195,7 +213,7 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 			_lands[travel.box] = 0.17 if travel.changed_room else 0.1
 			if not travel.changed_room and not travel.jumped:  # it stretches out when it runs, and braces when it pushes
 				_gives[travel.box] = 0.07 if outcome.pushed else -0.09
-	if player and not player.jumped and not calm and Array(player.into).any(func(b: int) -> bool: return puzzle.boxes[b].kind == Puzzle.Kind.TWIN):
+	if player and not player.jumped and not _cuts() and Array(player.into).any(func(b: int) -> bool: return puzzle.boxes[b].kind == Puzzle.Kind.TWIN):
 		_ways = player.into.duplicate()
 		_ways.reverse()
 	var frame := Vector3(0, 0, puzzle.rooms[_was_in].size)
@@ -213,9 +231,9 @@ func play(outcome: Puzzle.Outcome, d: int) -> void:
 		kick(_look, 0.07)
 		frame = Vector3.ZERO
 	_start_animation(JUMP_TIME if jumped else ROOM_TIME if changed else STEP_TIME, frame, turned)
-	if not calm:
+	if not calm and flying:
 		for travel in outcome.travels:
-			if not travel.jumped:
+			if not travel.jumped and not (_cuts() and travel.changed_room):
 				_shed_chips(travel)
 
 
@@ -277,7 +295,7 @@ func play_from(before: Array[Vector3i], time := REWIND_TIME) -> void:
 	for b in puzzle.boxes.size():
 		var was := before[b]
 		var now := puzzle.pos[b]
-		if was == now or was.x < 0 or now.x < 0:
+		if was == now or was.x < 0 or now.x < 0 or was.x != now.x and _cuts():
 			continue
 		var frame := _frame_between(was.x, now.x, before, b)
 		if frame.z > 0.0:
@@ -329,7 +347,7 @@ func jolt(b: int, strength: float, lean := Vector2.ZERO) -> void:
 
 ## Push the whole view a little and let it swing back. Only for what is big and rare.
 func kick(way: Vector2, cells: float) -> void:
-	if calm or preview:
+	if calm or preview or zoom <= 0.0:
 		return
 	_kick = way * cells
 	_kick_age = 0.0
@@ -477,7 +495,7 @@ func _fill(goal: Vector3i, done: int) -> void:
 
 ## `frame` is the whole room the view was in, in the cells of the room it is in now.
 func _start_animation(duration: float, frame: Vector3, turned: bool) -> void:
-	if calm or frame.z <= 0.0:
+	if _cuts() or frame.z <= 0.0:
 		_cam_from = _full_frame()
 		_pad_from = margin_cells
 		_room_from = Vector3.ZERO
@@ -485,14 +503,14 @@ func _start_animation(duration: float, frame: Vector3, turned: bool) -> void:
 		_cam_from = _to_view(_crop_in(frame, _was_in, turned))
 		_pad_from = margin_cells * _cam_from.z / _crop(_was_in).z
 		_room_from = _to_view(frame)
-	if calm and _was_in == puzzle.player_room():
+	if _cuts() and _was_in == puzzle.player_room():
 		_room_from = Vector3(0, 0, puzzle.rooms[_was_in].size)
 	_dim_from = _has_outside(_was_in)
 	_was_in = puzzle.player_room()
 	_duration = duration
-	if calm and duration > STEP_TIME:
-		_duration = STEP_TIME
-	_duration /= pace
+	if duration > STEP_TIME:  # the view zooms
+		_duration = STEP_TIME if _cuts() else duration / zoom
+	_duration /= pace * hurry
 	_t = 0.0
 	_busy_rooms.clear()
 	for b in _from:
@@ -644,7 +662,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	_settle_down(delta)
 	_blink_wait -= delta
-	if _blink_wait <= 0.0:
+	if _blink_wait <= 0.0 and not eyes:
+		_blink_wait = 3.0
+	elif _blink_wait <= 0.0:
 		_blink = 0.13
 		_blink_wait = randf_range(2.5, 6.0)
 		_blinks += 1
@@ -763,6 +783,10 @@ func _focus() -> Rect2:
 func _draw() -> void:
 	if puzzle == null:
 		return
+	if apart and not preview:
+		_draw_apart()
+		_draw_flash()
+		return
 	var stage := _focus()
 	var room := puzzle.player_room()
 	var rest := _full_frame()
@@ -827,12 +851,91 @@ func _draw() -> void:
 			# goes dark for a moment, and is somewhere else when the light comes back.
 			shade = smoothstep(0.15, TWIN_TIME, _t) if by_twin else lerpf(1.0, DIM, smoothstep(TWIN_TIME, 1.0, _t))
 		_dim_outside(Rect2(origin, Vector2.ONE * puzzle.rooms[room].size * cell), shade)
+	_draw_flash()
 
+
+func _draw_flash() -> void:
 	if _flash > 0.0 and not calm:
 		var c := _flash_color
 		c.a = _flash * _flash
 		draw_rect(Rect2(Vector2.ZERO, size), c)
 		_draw_stars(Rect2(Vector2.ZERO, size), 40, _flash)
+
+
+## Every room by itself, side by side. Nothing zooms, and a box that holds itself is only as
+## deep as it is drawn. The room the player is in has a pale edge, and the others step back.
+func _draw_apart() -> void:
+	_rooms_at.clear()
+	_ways.clear()
+	_player_depth = 0
+	draw_rect(Rect2(Vector2.ZERO, size), _outside_color())
+	_draw_offcuts()
+	var here := puzzle.player_room()
+	var turned := _turned_rooms()
+	var shown: Array[int] = []
+	for r in puzzle.rooms.size():
+		if not puzzle.rooms[r].hidden or puzzle.pos.any(func(at: Vector3i) -> bool: return at.x == r):
+			shown.push_back(r)
+	var slots := _slots(shown.size(), (between if between.has_area() and shown.size() > 1 else _focus()).grow(-10.0))
+	for i in shown.size():
+		var r := shown[i]
+		var mirror: bool = turned.get(r, false)
+		var crop := _mirrored(_crop(r), puzzle.rooms[r].size) if mirror else _crop(r)
+		var cell := minf(slots[i].size.x, slots[i].size.y) / (crop.z + 0.5)
+		var origin := slots[i].get_center() - Vector2(crop.x + crop.z * 0.5, crop.y + crop.z * 0.5) * cell
+		var sheet := Rect2(origin + Vector2(crop.x, crop.y) * cell, Vector2.ONE * crop.z * cell)
+		if puzzle.rooms[r].hidden:
+			draw_rect(sheet, Palette.NIGHT)
+			_draw_stars(sheet, 30, 1.0)
+		_door = puzzle.box_of(r)
+		_draw_room(r, origin, cell, 0, mirror)
+		_rooms_at[r] = Vector4(origin.x, origin.y, cell, puzzle.rooms[r].size if mirror else 0)
+		if shown.size() == 1:
+			return
+		if r == here:
+			draw_rect(sheet.grow(cell * 0.12), _shine(), false, maxf(2.0, cell * 0.07))
+		else:
+			draw_rect(sheet, Color(Color.BLACK, DIM * 1.6))
+
+
+## Which rooms are seen in a mirror, going out and in from the one the player is in.
+func _turned_rooms() -> Dictionary:
+	var r := puzzle.player_room()
+	var out := {r: puzzle.is_flipped(puzzle.player())}
+	while true:
+		var b := puzzle.box_of(r)
+		if b < 0 or puzzle.pos[b].x < 0 or out.has(puzzle.pos[b].x):
+			break
+		out[puzzle.pos[b].x] = out[r] != puzzle.is_flipped(b)
+		r = puzzle.pos[b].x
+	var found := true
+	while found:
+		found = false
+		for i in puzzle.rooms.size():
+			var b := puzzle.box_of(i)
+			if not out.has(i) and b >= 0 and out.has(puzzle.pos[b].x):
+				out[i] = out[puzzle.pos[b].x] != puzzle.is_flipped(b)
+				found = true
+	return out
+
+
+## As many squares as are wanted, as big as they can be, in rows.
+static func _slots(n: int, area: Rect2) -> Array[Rect2]:
+	var columns := 1
+	var best := 0.0
+	for c in range(1, n + 1):
+		var side := minf(area.size.x / c, area.size.y / ceili(float(n) / c))
+		if side > best + 0.5:
+			best = side
+			columns = c
+	var rows := ceili(float(n) / columns)
+	var out: Array[Rect2] = []
+	for i in n:
+		var row := i / columns
+		var in_row := mini(columns, n - row * columns)
+		var middle := area.get_center() + Vector2(i % columns - (in_row - 1) * 0.5, row - (rows - 1) * 0.5) * best
+		out.push_back(Rect2(middle - Vector2.ONE * best * 0.5, Vector2.ONE * best))
+	return out
 
 
 ## Square offcuts lying about on the table.
@@ -938,6 +1041,8 @@ func _draw_room(r: int, origin: Vector2, cell: float, depth: int, mirror: bool) 
 	if not night:
 		_draw_floor(room, _floor_color(r), origin, cell, tray)
 		_draw_markings(r, origin, cell)
+		if grid and cell >= 7.0:
+			_draw_grid(room, origin, cell)
 	for goal in room.goals:
 		_draw_goal(goal, origin + Vector2(goal.cell) * cell, cell, _floor_color(r))
 	if not night:
@@ -1007,6 +1112,16 @@ func _draw_corners(rect: Rect2, color: Color) -> void:
 			var way := Vector2(1 - 2 * right, 1 - 2 * low)
 			draw_rect(Rect2(at, way * Vector2(long, thick)).abs(), color)
 			draw_rect(Rect2(at, way * Vector2(thick, long)).abs(), color)
+
+
+## Lines round every cell that can be stood on.
+func _draw_grid(room: Puzzle.Room, origin: Vector2, cell: float) -> void:
+	var line := Color(_shine(), 0.3)
+	var wide := maxf(1.0, cell * 0.022)
+	for y in room.size:
+		for x in room.size:
+			if not room.is_wall(x, y):
+				draw_rect(Rect2(origin + Vector2(x, y) * cell, Vector2(cell, cell)), line, false, wide)
 
 
 ## What a map paints on its floors. Levels have nothing there.
@@ -1311,18 +1426,23 @@ func _draw_empty_eyes(rect: Rect2) -> void:
 		_draw_eye(rect.position + Vector2(x, 0.42) * s, s * 0.13, false)
 
 
+## Where the eyes look.
+func _gaze() -> Vector2:
+	return _look if eyes else Vector2.ZERO
+
+
 func _draw_eye(at: Vector2, radius: float, awake: bool) -> void:
 	draw_circle(at, radius * 1.22, Palette.INK, true, -1.0, true)
 	draw_circle(at, radius, Palette.BONE, true, -1.0, true)
 	if awake:
-		draw_circle(at + _look * radius * 0.35, radius * 0.5, Palette.INK, true, -1.0, true)
+		draw_circle(at + _gaze() * radius * 0.35, radius * 0.5, Palette.INK, true, -1.0, true)
 	else:
 		draw_circle(at, radius * 0.66, Palette.INK, true, -1.0, true)
 
 
 func _draw_face(rect: Rect2) -> void:
 	var s := rect.size.x
-	var c := rect.position + Vector2(s * 0.5, s * 0.44) + _look * s * 0.07
+	var c := rect.position + Vector2(s * 0.5, s * 0.44) + _gaze() * s * 0.07
 	var gap := s * 0.17
 	for side in [-1.0, 1.0]:
 		var eye := c + Vector2(gap * side, 0)
@@ -1333,7 +1453,7 @@ func _draw_face(rect: Rect2) -> void:
 		else:
 			_round(Rect2(eye - Vector2(s * 0.065, s * 0.12), Vector2(s * 0.13, s * 0.24)), Palette.BONE, s * 0.065)
 			if s > 12.0:
-				draw_circle(eye + _look * s * 0.03 + Vector2(0, s * 0.02), s * 0.04, Palette.INK, true, -1.0, true)
+				draw_circle(eye + _gaze() * s * 0.03 + Vector2(0, s * 0.02), s * 0.04, Palette.INK, true, -1.0, true)
 	if s > 18.0:
 		if _happy > 0.0:
 			draw_arc(c + Vector2(0, s * 0.13), s * 0.12, 0.15, PI - 0.15, 14, Palette.BONE, s * 0.05, true)

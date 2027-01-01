@@ -38,6 +38,7 @@ var _hint_do := Callable()  # what the button under the hint does
 var _route := ""  # moves the game is making for the player
 var _whole := ""  # the moves from here to the end, while they are on offer
 var _whole_paid := false  # an ad was watched for them during this visit
+var _style := ""  # that the board is drawn in
 var _runs_before := 0  # finished worlds, before this puzzle was solved
 var _run_done := false  # it was the last main level of its world
 var _leaning := -1  # the way that was last found shut
@@ -45,9 +46,7 @@ var _helped_at := 0  # how many places were remembered after the last move the g
 
 
 func _ready() -> void:
-	board = Dress.board(level().style)
-	add_child(board)
-	board.settled.connect(_on_settled)
+	_dress()
 	_title = Kit.label("", 40, true)
 	_house_rule = Kit.label("", 28)
 	_house_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -83,6 +82,20 @@ func _ready() -> void:
 	_plate.resized.connect(_place_hint)
 	resized.connect(_layout)
 	open_level()
+
+
+## Put up a board in the style that is wanted, in place of the one there is.
+func _dress() -> void:
+	var old := board
+	_style = Dress.style_of(level())
+	board = Dress.board(_style)
+	add_child(board)
+	move_child(board, 0)
+	board.settled.connect(_on_settled)
+	if old:
+		board.show_puzzle(puzzle)
+		board.point_at(old.pointed)
+		old.queue_free()
 
 
 func _exit_tree() -> void:
@@ -122,9 +135,13 @@ func _pick_tune() -> void:
 
 ## Read the settings again.
 func refresh() -> void:
-	board.shapes = Progress.shapes
-	board.calm = Progress.calm
-	board.pace = Progress.pace()
+	if Dress.style_of(level()) != _style and not done:
+		board.finish_now()
+		if not done:
+			_dress()
+	tune_board()
+	board.apart = Progress.apart
+	board.grid = Progress.grid
 	_refresh()
 	_layout()  # after what comes and goes, since the hint sits below the title
 	if _route != "" and not board.is_animating():
@@ -182,35 +199,25 @@ func free_spot() -> Vector3:
 	return spot
 
 
-func _other_key(code: Key, echo: bool) -> void:
-	match code:
-		KEY_Z, KEY_U: undo()
-		KEY_Y: redo()
-		KEY_R:
+func _act(action: String, echo: bool) -> void:
+	match action:
+		"undo": undo()
+		"redo": redo()
+		"restart":
 			if not echo:
 				restart()
-		KEY_H:
+		"hint":
 			if not echo:
 				hint()
 
 
 func _pad_button(button: JoyButton, echo: bool) -> bool:
-	match button:
-		JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER: undo()
-		JOY_BUTTON_RIGHT_SHOULDER: redo()
-		JOY_BUTTON_Y:
-			if not echo:
-				restart()
-			return false
-		JOY_BUTTON_X:
-			if not echo:
-				hint()
-			return false
-		JOY_BUTTON_BACK:
-			go_back()
-			return false
-		_: return false
-	return true
+	if button == JOY_BUTTON_BACK:
+		go_back()
+		return false
+	var action := Keys.action_for(button, true)
+	_act(action, echo)
+	return action in ["undo", "redo"]
 
 
 func _controls_changed() -> void:
@@ -326,7 +333,7 @@ func _travel_back(change: Callable, sound := "undo") -> void:
 func _refresh() -> void:
 	var words := "\n".join(level().rules.map(func(rule: String) -> String: return Catalog.HOUSE_RULES[rule]))
 	if words == "" and not Progress.arrows and not Progress.has_solved_any():
-		words = "Move with the stick or the arrows. B takes a move back." if by_pad else "Swipe anywhere to move. Leave your finger down to keep going."
+		words = "Move with the stick or the arrows. %s takes a move back." % Keys.words_for("undo", true) if by_pad else "Swipe anywhere to move. Leave your finger down to keep going."
 	_house_rule.text = words
 	_house_rule.visible = words != ""
 	_undo.disabled = not puzzle.can_undo()

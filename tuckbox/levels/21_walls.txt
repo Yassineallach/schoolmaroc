@@ -194,7 +194,7 @@ room A
 solution dduuruldluurldruldrrrullrrdllurddluurrrrurrdll
 
 level walls-21
-side
+side tough
 room O
 #######
 ###..*#
@@ -212,7 +212,7 @@ room A
 solution uuullrdrulurdrulddddruudluuruldddldrurdluuurddrddldduuuu
 
 level walls-22
-side
+side tough
 room O
 #######
 ####*w#
@@ -231,7 +231,7 @@ over O 5 3 *
 solution uluurdlurddludddruluurddduulddruulurrurrdlllruruuddludddruld
 
 level walls-14
-side
+side tough
 room O
 #######
 #*....#

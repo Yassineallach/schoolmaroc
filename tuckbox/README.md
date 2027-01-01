@@ -22,6 +22,7 @@ Android library of its own for the ads. It was called Tuckbox up to version 0.16
 Open the folder in Godot 4.7 and press Play. Keys: arrows or WASD to move, Z undo, Y redo,
 R restart, H hint, Esc menu. With a mouse, drag anywhere on the board. Controller: stick or cross to move, A choose,
 B undo or back, RB redo, Y restart, X hint, Start for the settings, Back for the map.
+All of them can be changed in the settings, under More settings, Keys and buttons.
 
 ## Test it
 
@@ -47,6 +48,8 @@ game's levels and 250 made-up ones that mix every rule. `SEED=2 tests/run.sh` ma
     xvfb-run godot --path . --script tests/clicks.gd -- gallery
     xvfb-run godot --path . --script tests/clicks.gd -- glitches
     xvfb-run godot --path . --script tests/clicks.gd -- ads
+    xvfb-run godot --path . --script tests/clicks.gd -- more
+    xvfb-run godot --path . --script tests/clicks.gd -- lists
 
 These press every control with real touch and key events and check what happened. `proofs` tries every
 way through a few levels, to show that solving them earns an achievement. They keep their own save
@@ -78,7 +81,7 @@ build: choose Project > Install Android Build Template once. The first export do
     godot --headless --path . --export-debug "Android" build/boxwards-debug.apk
     adb install -r build/boxwards-debug.apk
 
-Debug builds have an "Open all" switch in the menu. Release builds do not.
+To look at any level, switch on "Open every puzzle" in the settings, under More settings.
 
 ### Before Google Play
 

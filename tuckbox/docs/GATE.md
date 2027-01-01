@@ -1,4 +1,4 @@
-# Delivery gate, version 0.18.0
+# Delivery gate, version 0.19.0
 
 Checked on 1 January 2027, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
@@ -48,9 +48,9 @@ emulator (2280x1080, drawn in software, so slow). Not checked on a physical phon
 
 ## Click-through
 
-Automated, with real touch and key events (452 checks, 0 failed): achievements earned by a step, by solving and by an
+Automated, with real touch and key events (507 checks, 0 failed): achievements earned by a step, by solving and by an
 old save, their notice, their list by finger and by controller, locked world, settings, the six
-switches and the test switch on and off, forget progress (keep, and forget), close by button, by
+switches on and off, forget progress (keep, and forget), close by button, by
 tapping outside and by Escape. On the map: tap a world, tap a locked level, Back, walk into a world and
 out of it, Escape, swipe from on top of a box, bump into walls and shut boxes, push into a level, tap a
 level, hold an arrow against a level, and every level of all 27 worlds has free floor in front of it. In the
@@ -128,3 +128,12 @@ New in 0.18.0, answers to the player. The rules of the game, the levels and the 
 - Left alone for 12 seconds, a level drew 5 pictures and the map 276, which is the button that breathes. It stops after six breaths.
 - Filmed picture by picture: moves, bumps, goals, swallowing, infinity, hints, the map, a finished world, and the three styles of the Gallery. This found rings that flew across the screen, and words that stayed in front of the face. Repaired.
 - Not checked: how the new sounds sound to an ear, how the vibration feels, and the speed on a real phone. The emulator was not used for this version.
+
+New in 0.19.0, the last gaps to the original. The rules and the puzzles are the same, extras only changed their order. Saves are kept:
+
+- All the parts of `tests/clicks.gd`: 507 checks, 0 failed, with two new parts. `more`: every new setting switched, kept, and seen to work in a level. One level from each of ten worlds is solved with its boxes side by side. `lists`: the list of worlds, tough extras, keys and controller buttons changed, swapped and put back, progress copied and pasted, damaged and made-up progress refused.
+- `SEED=53 tests/run.sh`: 73,867 and 6,251, 0 failed. `tests/ads.gd`: 93. `tests/juice.gd`: 49. `tests/smooth.gd` over all levels: 39,111 pairs of pictures, no jumps.
+- `tests/monkey.gd` ten times: nothing wrong. Without a window it cannot reach a clipboard or a keyboard layout. The second message is repaired, since a phone has no such layout either.
+- Looked at in pictures at 892x412 and 1280x960: the new pages, side by side with one, two and three boxes, the three other styles in ordinary levels, and the new edges on the map. This found boxes side by side that used only the middle of the screen. Repaired.
+- On a 892x412 screen the smallest cell side by side is 21 wide, in puzzles with three boxes.
+- Not checked: a phone or the emulator with this version, a real controller, and whether the extras called tough feel tough to a person.

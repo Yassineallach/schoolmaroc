@@ -7,6 +7,11 @@ const MUSIC_AT_FIRST := 0.7
 const SOUNDS_AT_FIRST := 1.0
 ## How fast things move, for each step of the speed bar.
 const PACES: Array[float] = [0.6, 1.0, 1.5, 2.2, 3.5]
+## The same for the view zooming in and out of boxes. At 0 it does not.
+const ZOOMS: Array[float] = [0.0, 0.6, 1.0, 1.6, 2.6]
+## Seconds from one step to the next while a way is being held.
+const HOLDS: Array[float] = [0.45, 0.28, 0.19, 0.13, 0.065]
+const STYLES: Array[String] = ["", "letters", "pencil", "plain"]
 
 var path := "user://progress.cfg"  # tests point this elsewhere
 var music := MUSIC_AT_FIRST  # volumes, from 0 to 1
@@ -16,7 +21,16 @@ var vibration := true
 var shapes := true
 var arrows := false  # arrow buttons on the screen, for those who would rather not swipe
 var calm := false  # follows the phone until the player changes it
-var open_all := false  # debug builds only
+var open_all := false  # every puzzle can be played, whatever has been solved
+var zoom := 2  # which of ZOOMS
+var hold := 3  # which of HOLDS
+var style := ""  # one of STYLES, for the puzzles that have none of their own
+var apart := false  # boxes laid out side by side instead of one inside the other
+var grid := false  # lines between the cells
+var flying := true  # chips, stars and rings
+var eyes := true  # they look where they go, and blink
+var keys := {}  # action -> what the player chose for it. See Keys
+var buttons := {}
 
 var _phone_calm := false
 var _solved := {}  # level id -> fewest moves
@@ -38,7 +52,18 @@ func _ready() -> void:
 	shapes = file.get_value("settings", "shapes", true)
 	arrows = file.get_value("settings", "arrows", false)
 	calm = file.get_value("settings", "calm", _phone_calm)
-	open_all = OS.is_debug_build() and file.get_value("settings", "open_all", false)
+	open_all = file.get_value("settings", "open_all", false)
+	zoom = clampi(file.get_value("settings", "zoom", 2), 0, ZOOMS.size() - 1)
+	hold = clampi(file.get_value("settings", "hold", 3), 0, HOLDS.size() - 1)
+	style = file.get_value("settings", "style", "")
+	if not STYLES.has(style):
+		style = ""
+	apart = file.get_value("settings", "apart", false)
+	grid = file.get_value("settings", "grid", false)
+	flying = file.get_value("settings", "flying", true)
+	eyes = file.get_value("settings", "eyes", true)
+	keys = Keys.read(file.get_value("settings", "keys", {}), false)
+	buttons = Keys.read(file.get_value("settings", "buttons", {}), true)
 	_solved = file.get_value("progress", "solved", {})
 	_resume = file.get_value("progress", "resume", {})
 	_earned = file.get_value("progress", "earned", {})
@@ -72,7 +97,7 @@ func _phone_wants_calm() -> bool:
 
 func save() -> void:
 	var file := ConfigFile.new()
-	for key in ["music", "sounds", "speed", "vibration", "shapes", "arrows", "open_all"]:
+	for key in ["music", "sounds", "speed", "vibration", "shapes", "arrows", "open_all", "zoom", "hold", "style", "apart", "grid", "flying", "eyes", "keys", "buttons"]:
 		file.set_value("settings", key, get(key))
 	if calm != _phone_calm:
 		file.set_value("settings", "calm", calm)
@@ -123,6 +148,27 @@ func mark_solved(id: String, moves: int, helped := false) -> void:
 			_helped.erase(id)
 	_resume = {}
 	save()
+
+
+## Everything that has been done, for taking along.
+func record() -> Dictionary:
+	return {"solved": _solved, "helped": _helped.keys(), "earned": _earned.keys()}
+
+
+## A result from elsewhere. Returns whether it is new, or better than the one there was.
+func take_over(id: String, moves: int, helped: bool) -> bool:
+	if _solved.has(id) and (moves == 0 or best(id) > 0 and best(id) <= moves):
+		return false
+	_solved[id] = moves
+	if helped:
+		_helped[id] = true
+	else:
+		_helped.erase(id)
+	return true
+
+
+func take_over_award(id: String) -> void:
+	_earned[id] = true
 
 
 func hold_place(id: String, positions: Array[Vector3i], moves: int, helped := false) -> void:
@@ -182,6 +228,11 @@ func earn(ids: PackedStringArray) -> void:
 
 func pace() -> float:
 	return PACES[speed]
+
+
+## How much faster than usual the view zooms, or 0 when it does not.
+func zoom_pace() -> float:
+	return 0.0 if calm else ZOOMS[zoom]
 
 
 func buzz(ms: int, strength := 0.4) -> void:

@@ -201,32 +201,6 @@ room B
 .##.
 solution udldlllddrrdrrullllulddldrrrrurrd
 
-level open-12
-side
-room O
-#######
-##...##
-##...##
-##yAB##
-##...##
-#**@*##
-#######
-room A
-####.#
-.####p
-######
-######
-.#####
-.#####
-room B
-######
-....#.
-#...##
-#...##
-#...#.
-#.####
-solution rrdddddlludrruluuldduurrdddldlruuldrd
-
 level open-13
 side
 room O
@@ -323,8 +297,34 @@ room C
 over O 4 5 *
 solution ulllddrdllllulldrrrrrrruuulluuuullllddrulurrurdd
 
+level open-12
+side tough
+room O
+#######
+##...##
+##...##
+##yAB##
+##...##
+#**@*##
+#######
+room A
+####.#
+.####p
+######
+######
+.#####
+.#####
+room B
+######
+....#.
+#...##
+#...##
+#...#.
+#.####
+solution rrdddddlludrruluuldduurrdddldlruuldrd
+
 level open-20
-side
+side tough
 room O
 ########
 #B....*#
@@ -352,7 +352,7 @@ over O 1 1 *
 solution uulurrdruuuuluurdddddddldrrrrrrurdddlddruuuuddddlllll
 
 level open-14
-side
+side tough
 room O
 ########
 #....A.#

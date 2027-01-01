@@ -173,25 +173,6 @@ room B
 ##*##
 solution lllulldrrrrurdllrrdrdluuldd
 
-level swap-10
-side
-twin T A
-room A
-###.###
-##*@*.#
-#..p..#
-.......
-#.....#
-#..A..#
-###B###
-room B
-##.##
-#...#
-#.yT.
-#####
-##.##
-solution dddddldrurddldrrrrdruudrrrrr
-
 level swap-12
 side
 room A
@@ -210,8 +191,27 @@ room B
 ##.##
 solution lllulldrrrrdrullrrurulddlurullul
 
+level swap-10
+side tough
+twin T A
+room A
+###.###
+##*@*.#
+#..p..#
+.......
+#.....#
+#..A..#
+###B###
+room B
+##.##
+#...#
+#.yT.
+#####
+##.##
+solution dddddldrurddldrrrrdruudrrrrr
+
 level swap-11
-side
+side tough
 room A
 =========
 =========
@@ -231,7 +231,7 @@ room B
 solution rrrrrrudrrurrduludldrurdduullluldrdlllrrr
 
 level swap-13
-side
+side tough
 room A
 ###B###
 #..A..#

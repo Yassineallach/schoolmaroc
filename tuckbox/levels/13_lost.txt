@@ -207,7 +207,7 @@ over O 2 6 @
 solution lddddrrdlllulldrrrr
 
 level lost-10
-side
+side tough
 twin T A
 room O
 ########
@@ -233,7 +233,7 @@ over O 3 2 *
 solution uulurruuddrdldluurulluu
 
 level lost-8
-side
+side tough
 twin T A
 room O
 #######
@@ -257,7 +257,7 @@ over O 5 2 @
 solution rdrrrudlllurdrrudllurdru
 
 level lost-13
-side
+side tough
 twin T A
 room O
 ########

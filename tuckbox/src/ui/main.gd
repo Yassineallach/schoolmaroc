@@ -99,6 +99,7 @@ func _open_map(start: Vector2i, outward: bool) -> void:
 	map.start = start
 	map.level_chosen.connect(_open_game)
 	map.menu_wanted.connect(_open_menu)
+	map.worlds_wanted.connect(_open_menu.bind("worlds"))
 	_show(map, Rect2(), outward)
 
 
@@ -149,11 +150,12 @@ func _open_own(id: String, being_made: bool) -> void:
 	_show(game, Rect2(), false)
 
 
-func _open_menu() -> void:
+func _open_menu(page := "") -> void:
 	if _menu or _moving or _screen is MineScreen or _screen is EditorScreen:
 		return
 	Sound.set_aside("pause")
 	_menu = MenuOverlay.new()
+	_menu.start_page = page
 	_menu.in_level = not _screen is MapScreen
 	_menu.way_out = _way_out()
 	_menu.closed.connect(_close_menu)
@@ -166,6 +168,9 @@ func _open_menu() -> void:
 	_menu.ending_wanted.connect(func() -> void:
 		_close_menu()
 		_open_ending())
+	_menu.world_wanted.connect(func(w: int) -> void:
+		_close_menu()
+		_screen.go_to(w))
 	_menu.progress_cleared.connect(func() -> void:
 		if _screen is MapScreen:
 			_screen.refresh.call_deferred())
@@ -216,22 +221,24 @@ func _show(next: Screen, from: Rect2, outward: bool) -> void:
 	_shut(old, true)  # a second tap must not reach it
 	var tween := create_tween().set_parallel()
 	next.modulate.a = 0.0
-	if Progress.calm:
+	var fast := Progress.zoom_pace()
+	if fast == 0.0:
 		tween.tween_property(next, "modulate:a", 1.0, 0.12)
 		tween.tween_property(old, "modulate:a", 0.0, 0.12)
 	else:
 		tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		var center := from.get_center() if from.has_area() else size * 0.5
 		var grow := minf(size.x / from.size.x, 3.5) if from.has_area() else 1.35
+		var time := ZOOM_TIME / fast
 		if outward:
 			grow = 0.72
 		old.pivot_offset = center
 		next.pivot_offset = size * 0.5
 		next.scale = Vector2.ONE * (1.35 if outward else 0.72)
-		tween.tween_property(old, "scale", Vector2.ONE * grow, ZOOM_TIME)
-		tween.tween_property(old, "modulate:a", 0.0, ZOOM_TIME * 0.75)
-		tween.tween_property(next, "scale", Vector2.ONE, ZOOM_TIME)
-		tween.tween_property(next, "modulate:a", 1.0, ZOOM_TIME * 0.7).set_delay(ZOOM_TIME * 0.3)
+		tween.tween_property(old, "scale", Vector2.ONE * grow, time)
+		tween.tween_property(old, "modulate:a", 0.0, time * 0.75)
+		tween.tween_property(next, "scale", Vector2.ONE, time)
+		tween.tween_property(next, "modulate:a", 1.0, time * 0.7).set_delay(time * 0.3)
 	tween.chain().tween_callback(func() -> void:
 		old.queue_free()
 		_moving = false)

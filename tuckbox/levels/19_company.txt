@@ -289,7 +289,7 @@ room B
 solution ruuuulddddurrruuuldllrdlddruurluurdruldlddruluuuuuddr
 
 level company-21
-side
+side tough
 player A
 room O
 ########
@@ -315,7 +315,7 @@ room B
 solution drrrddrruldlurrulllllluluudrdllulldrrrrurdrdlluuld
 
 level company-22
-side
+side tough
 player A
 player B
 room O
@@ -341,7 +341,7 @@ room B
 solution urulddddrrrrllululduuuurrddlddrrurullldlululuurddldrrdlurdru
 
 level company-9
-side
+side tough
 player A
 player B
 room O

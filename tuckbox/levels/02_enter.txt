@@ -195,23 +195,6 @@ room A
 ##.##
 solution uuurulllddluuuruldddrdddluuuuuruulldrurdld
 
-level enter-21
-side
-room O
-######
-#....#
-##yA.#
-##...#
-#...p#
-######
-room A
-##.##
-#..##
-...##
-#*@##
-##.##
-solution ulurulddluuulullrdruuluurddduulllrlddrulurrldruuuuldrd
-
 level enter-22
 side
 room O
@@ -231,8 +214,25 @@ room A
 ##.##
 solution ruruuulddrddddlllllulldrrrrrluruulddrddldllllulldrrrrrlurddl
 
+level enter-21
+side tough
+room O
+######
+#....#
+##yA.#
+##...#
+#...p#
+######
+room A
+##.##
+#..##
+...##
+#*@##
+##.##
+solution ulurulddluuulullrdruuluurddduulllrlddrulurrldruuuuldrd
+
 level enter-23
-side
+side tough
 room O
 ########
 #*.....#
@@ -251,7 +251,7 @@ room A
 solution luuurdddduldrrdrrullllurddrdllllldlurulddluuuruulrdlrrrrddddl
 
 level enter-24
-side
+side tough
 room O
 ########
 #...#.*#

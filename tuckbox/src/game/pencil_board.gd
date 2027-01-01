@@ -108,7 +108,7 @@ func _draw_planks(rect: Rect2, _line: Color) -> void:
 
 func _draw_face(rect: Rect2) -> void:
 	var s := rect.size.x
-	var c := rect.position + Vector2(s * 0.5, s * 0.44) + _look * s * 0.07
+	var c := rect.position + Vector2(s * 0.5, s * 0.44) + _gaze() * s * 0.07
 	for side: float in [-1.0, 1.0]:
 		var eye := c + Vector2(s * 0.16 * side, 0)
 		if _blink > 0.0 and not preview:

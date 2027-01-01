@@ -42,8 +42,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	board.calm = Progress.calm
-	board.pace = Progress.pace()
+	tune_board()
 	_layout()
 
 

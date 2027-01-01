@@ -187,8 +187,27 @@ room B
 ##*##
 solution ddldrrrrrdruruldluuuluurddddrddluuuuuudddddd
 
-level door-16
+level door-18
 side
+room O
+########
+#.....##
+##p..A##
+##....##
+##....##
+##...*##
+#....*##
+########
+room A
+#y@*#
+#y.#.
+#..#.
+.####
+###.#
+solution urrrdddddddluruuuuddddluuluurdddlddruluruuuluurdddddlddruu
+
+level door-16
+side tough
 room O
 #######
 #...###
@@ -213,7 +232,7 @@ over O 1 4 *
 solution ddddrdluldrrdllldddurullulldrrrldddruuudldrdllddd
 
 level door-17
-side
+side tough
 room O
 #########
 #......*#
@@ -238,27 +257,8 @@ room B
 ###.#
 solution rrdruuuuuurulllldlllurrrrrrdrrudllurdruuurululdulldddd
 
-level door-18
-side
-room O
-########
-#.....##
-##p..A##
-##....##
-##....##
-##...*##
-#....*##
-########
-room A
-#y@*#
-#y.#.
-#..#.
-.####
-###.#
-solution urrrdddddddluruuuuddddluuluurdddlddruluruuuluurdddddlddruu
-
 level door-13
-side
+side tough
 room O
 #######
 ####..#

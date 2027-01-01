@@ -194,32 +194,6 @@ room A
 ##*##
 solution dlddrulurrurrdldddluurddldrrdrulll
 
-level swallow-8
-side
-room O
-#######
-##.BA##
-#.....#
-#.....#
-#p....#
-##...##
-#######
-room A
-#####
-#...#
-#...#
-#.y.#
-##.##
-room B
-##.##
-#...#
-...@*
-#####
-#####
-over O 4 1 *
-over O 3 1 *
-solution uurrruuruulddddllurdrrdldluulurrrurrdlllrrr
-
 level swallow-19
 side
 room O
@@ -248,6 +222,32 @@ room C
 ###
 solution ruulddrdluuulddddurdlldllurrrrulddldrrrrrr
 
+level swallow-8
+side
+room O
+#######
+##.BA##
+#.....#
+#.....#
+#p....#
+##...##
+#######
+room A
+#####
+#...#
+#...#
+#.y.#
+##.##
+room B
+##.##
+#...#
+...@*
+#####
+#####
+over O 4 1 *
+over O 3 1 *
+solution uurrruuruulddddllurdrrdldluulurrrurrdlllrrr
+
 level swallow-20
 side
 room O
@@ -275,7 +275,7 @@ over O 4 5 *
 solution rrdrrullllurululddldrrrrdruuudddrullllulldrurd
 
 level swallow-21
-side
+side tough
 room O
 ########
 #*@##..#
@@ -300,7 +300,7 @@ room B
 solution uluuluurddldrrrddddluuurdldruuuuldddrddrrulldluuuuru
 
 level swallow-9
-side
+side tough
 room O
 ######
 #*.#*#
@@ -317,7 +317,7 @@ room A
 solution lddrulurrdrdululldrluurdldrrrrdrrulllrrdddulldluurdrruuuur
 
 level swallow-22
-side
+side tough
 room O
 #######
 ###.p.#

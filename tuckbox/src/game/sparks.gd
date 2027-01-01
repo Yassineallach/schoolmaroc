@@ -38,6 +38,7 @@ class Words:
 var where := Callable()
 var ink := Palette.INK  # round the words, so that they read on any paint
 var light := Palette.BONE
+var off := false  # nothing flies. Words still go up
 var _pieces: Array[Piece] = []
 var _flying := 0  # the first so many of the pieces
 var _words: Array[Words] = []
@@ -66,7 +67,7 @@ func hush() -> void:
 
 ## Sizes and speeds are in cells, or in pixels where there is no room.
 func add(room: int, at: Vector2, speed: Vector2, side: float, color: Color, life: float, shape := Shape.CHIP, wait := 0.0, pull := 0.0) -> void:
-	if _flying >= MOST:
+	if off or _flying >= MOST:
 		return
 	if _flying == _pieces.size():
 		_pieces.push_back(Piece.new())

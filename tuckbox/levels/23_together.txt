@@ -364,7 +364,7 @@ over O 5 2 @
 solution rrdruuddrudllurrrrruuuruuldrdlddlddruuuurulddd
 
 level tog-27
-side
+side tough
 room O
 #######
 #######
@@ -393,7 +393,7 @@ over O 5 5 *
 solution urrdruuruulddullldllurrrrrdrdddrdluuuuruuldddddrdl
 
 level tog-15
-side
+side tough
 twin T A
 room O
 ########
@@ -419,7 +419,7 @@ room B
 solution rdddddllllluldldrrrrdruuulurrrrurrdlllluldldrrrdrrulllrrrd
 
 level tog-28
-side
+side tough
 twin T A
 room O
 #######

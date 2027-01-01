@@ -216,26 +216,6 @@ room O
 over O 3 5 *
 solution urruullulldrrurrddddluruuulldrurdddldluldl
 
-level eyes-19
-side
-eyes A
-room O
-#######
-#y....#
-#p....#
-#.A...#
-#.....#
-##...##
-#######
-room A
-##.##
-#.*@#
-#....
-#...#
-##.##
-over O 1 1 *
-solution drrrrlllulurddlrrrurdduldrllllrdruuurullllu
-
 level eyes-20
 side
 eyes A
@@ -262,8 +242,28 @@ room B
 over O 6 5 *
 solution uuulldrdlurudldrrrrrrurrdllllurdduulldldrr
 
-level eyes-8
+level eyes-19
 side
+eyes A
+room O
+#######
+#y....#
+#p....#
+#.A...#
+#.....#
+##...##
+#######
+room A
+##.##
+#.*@#
+#....
+#...#
+##.##
+over O 1 1 *
+solution drrrrlllulurddlrrrurdduldrllllrdruuurullllu
+
+level eyes-8
+side tough
 eyes A
 room O
 #######
@@ -283,7 +283,7 @@ over O 5 3 @
 solution lllluluuldrrrrdlullldduurrruruldruuruulddddlddru
 
 level eyes-21
-side
+side tough
 eyes A
 room O
 #######
@@ -302,7 +302,7 @@ room A
 solution drulllrrdrrulldrrrurrdlllldruudldrluulddddurdlurduuulurrrurdr
 
 level eyes-9
-side
+side tough
 eyes A
 room O
 #######

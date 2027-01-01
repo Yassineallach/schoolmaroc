@@ -4,6 +4,7 @@ extends WalkScreen
 ## straight to the next puzzle.
 
 signal level_chosen(world: int, index: int, from: Rect2)
+signal worlds_wanted
 
 ## Where to start: a level to stand in front of, a world (level -1), or the open floor.
 var start := Vector2i(-1, -1)
@@ -14,6 +15,7 @@ var _line: Label
 var _play: Button
 var _menu: IconButton
 var _back: IconButton
+var _list: IconButton
 var _doors := {}  # box -> the button lying over it
 var _facing := 2
 var _wide := 0.0  # of the right-hand column
@@ -38,7 +40,8 @@ func _ready() -> void:
 	_play = Kit.button("", func() -> void: _choose(_map.next.x, _map.next.y, Rect2()), true)
 	_menu = IconButton.make("menu", "Settings", func() -> void: menu_wanted.emit())
 	_back = IconButton.make("back", "Back to the worlds", leave_world)
-	for button in [_play, _menu, _back]:
+	_list = IconButton.make("worlds", "All worlds", func() -> void: worlds_wanted.emit())
+	for button in [_play, _menu, _list, _back]:
 		add_child(button)
 	resized.connect(_layout)
 	Juice.breathe(_play)
@@ -63,8 +66,8 @@ func _go_to_start() -> void:
 
 ## Read progress and settings again.
 func refresh() -> void:
-	board.shapes = Progress.shapes
-	board.calm = Progress.calm
+	tune_board()
+	board.pace = 1.0
 	_map.read_progress()
 	if world_here() >= 0 and not _map.is_open(_map.box_for(world_here())):
 		start = Vector2i(-1, -1)
@@ -94,7 +97,7 @@ func _spoken(spot: Vector2i) -> String:
 		return "%s, %s" % [world_name, _count(spot.x)] if Catalog.is_world_open(spot.x) else "%s, locked" % world_name
 	var solved := Progress.is_solved(Catalog.levels(spot.x)[spot.y].id)
 	var title := Catalog.level_name(spot.x, spot.y)
-	return "%s, %s" % [title.capitalize() if Catalog.is_side(spot.x, spot.y) else "Level " + title,
+	return "%s, %s%s" % [title.capitalize() if Catalog.is_side(spot.x, spot.y) else "Level " + title, "tough, " if Catalog.is_tough(spot.x, spot.y) else "",
 			"solved" if solved else "open" if Catalog.is_level_open(spot.x, spot.y) else "locked"]
 
 
@@ -119,7 +122,7 @@ func _describe() -> void:
 			line = _count(spot.x)
 		else:
 			var id: String = Catalog.levels(spot.x)[spot.y].id
-			line = Kit.solved_in(Progress.best(id)) if Progress.is_solved(id) else "Not solved yet"
+			line = Kit.solved_in(Progress.best(id)) if Progress.is_solved(id) else "A tough one, not solved yet" if Catalog.is_tough(spot.x, spot.y) else "Not solved yet"
 	elif here >= 0:
 		title = Catalog.WORLDS[here].name
 		line = _count(here)
@@ -147,6 +150,7 @@ func _layout() -> void:
 	_wide = side.size.x
 	_fit_plate()
 	put(_menu, Rect2(safe.position, Vector2(SMALL, SMALL)))
+	put(_list, Rect2(safe.position + Vector2(0, SMALL + GAP), Vector2(SMALL, SMALL)))
 	put(_back, Rect2(safe.position.x, safe.end.y - SMALL, SMALL, SMALL))
 	Kit.fit(_play, 36, _wide - 56.0)  # first, or the longer text would hold the button wide
 	var low := _pad[0].position.y - 10.0 if Progress.arrows else side.end.y
@@ -269,6 +273,12 @@ func _enter(box: int) -> void:
 	Sound.play("enter", -3.0)
 	_map.place_player(spot.x + 1, MapView.middle_of(spot.x), Vector2.ZERO, true)
 	_arrive()
+
+
+## From the list of all worlds straight into one of them.
+func go_to(w: int) -> void:
+	if world_here() != w and not board.is_animating():
+		_enter(_map.box_for(w))
 
 
 func _choose(w: int, i: int, from: Rect2) -> void:

@@ -38,6 +38,7 @@ ignored.
 - The map has room for 13 main levels and 6 extras in each world. A world with more gets a bigger room, for up to
   40 and 6. Only Hard nuts does.
 - `side` marks an extra: optional, numbered apart, and listed after the main levels of its file.
+  `side tough` is the harder half of them: a red edge and horns on the map instead of a pale blue edge.
 - `solution` is a shortest solution in `u r d l`. Never type it: `levelsmith stamp FILE` writes it.
 - `style letters`, `style pencil` or `style plain` draws a level that way. Only the Gallery uses it.
 - `title WORDS` names a level. Only puzzles made by players have one.
