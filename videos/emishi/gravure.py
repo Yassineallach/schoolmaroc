@@ -27,11 +27,11 @@ def pic(name): return cv2.imread(f'{HERE}/assets/gravure/{name}.png')[..., ::-1]
 @cached
 def load(name, like=None):
     """The picture at full screen; `like`: laid exactly on its twin (scale and shift measured)."""
-    a = pic(name); M = np.float32([[K, 0, 0], [0, K, 0]])
+    a = pic(name); z = W / a.shape[1]; M = np.float32([[z, 0, 0], [0, z, 0]])
     if like:
         g = [cv2.cvtColor(q.astype(np.uint8), cv2.COLOR_RGB2GRAY) for q in (pic(like), a)]; s = cv2.SIFT_create(6000); (ka, da), (kb, db) = [s.detectAndCompute(q, None) for q in g]
         m = [p for p, q in cv2.BFMatcher().knnMatch(db, da, k=2) if p.distance < .75 * q.distance]; cv2.setRNGSeed(1); R, ok = cv2.estimateAffinePartial2D(np.float32([kb[p.queryIdx].pt for p in m]), np.float32([ka[p.trainIdx].pt for p in m]), ransacReprojThreshold=3)
-        if ok.sum() > 40: M = (R * K).astype(np.float32)
+        if ok.sum() > 40: M = (R * W / g[0].shape[1]).astype(np.float32)
     a = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE); return np.clip(a + .45 * (a - blur(a, 1.6)), 0, 255).astype(np.uint8)
 @cached
 def paper():
