@@ -1,4 +1,4 @@
-# Delivery gate, version 0.20.0
+# Delivery gate, version 0.21.0
 
 Checked on 1 January 2027, on the desktop build at 1784x824, 1280x720 and 1366x1024, and on an Android 10
 emulator (2280x1080, drawn in software, so slow). Not checked on a physical phone.
@@ -128,6 +128,12 @@ New in 0.18.0, answers to the player. The rules of the game, the levels and the 
 - Left alone for 12 seconds, a level drew 5 pictures and the map 276, which is the button that breathes. It stops after six breaths.
 - Filmed picture by picture: moves, bumps, goals, swallowing, infinity, hints, the map, a finished world, and the three styles of the Gallery. This found rings that flew across the screen, and words that stayed in front of the face. Repaired.
 - Not checked: how the new sounds sound to an ear, how the vibration feels, and the speed on a real phone. The emulator was not used for this version.
+
+New in 0.21.0, Round trip and Swap shop loosened again. Nothing else in the game is different:
+
+- 8 levels of Round trip and 3 of Swap shop were rebuilt with the same idea, proven solvable, and force the same rules as before.
+- Round trip has a new order for its third to sixth level, because one of them became longer.
+- The measure of lost positions was wrong for the 16 biggest levels and is corrected, see `docs/PUZZLES.md`.
 
 New in 0.20.0, roomier and kinder puzzles. The rules, the names, the order and the saves are the same:
 

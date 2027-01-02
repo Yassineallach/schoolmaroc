@@ -848,7 +848,7 @@ static int make(const char* file, const string& name, int count, double seconds,
 struct Feel {
   string sol;
   int states = 0, traps = 0, pushes = 0, turns = 0, floor = 0, big = 0;  // traps: steps of the solution beside which a wrong one loses
-  double lost = 100;  // percent of the positions there are
+  double lost = 100;  // percent of the positions there are; of those no deeper than the solution when there are too many to see them all
   int strolls = 0;  // steps straight on with nothing to push, from the third on
   Events ev;
   bool capped = false;
@@ -860,19 +860,19 @@ static Feel feelOf(const Level& L, size_t rooms, size_t cap) {
   Feel f;
   Sim sim(L);
   unordered_map<Key, int, KeyHash> id;
-  vector<State> st{L.start}; vector<pair<int, int>> links; vector<int> parent{-1}; vector<uint8_t> dir{0}; vector<char> good;
+  vector<State> st{L.start}; vector<pair<int, int>> links; vector<int> parent{-1}; vector<uint8_t> dir{0}; vector<char> good, unseen; vector<int> depth{0};
   id[keyOf(L, L.start)] = 0;
   int goal = -1;
   for (size_t h = 0; h < st.size(); h++) {
-    sim.s = st[h]; good.push_back(sim.solved());
+    sim.s = st[h]; good.push_back(sim.solved()); unseen.push_back(0);
     if (good.back()) { if (goal < 0) goal = (int)h; continue; }  // the level ends here
     for (int d = 0; d < 4; d++) {
       sim.s = st[h];
       if (!sim.step(d)) continue;
       auto [it, fresh] = id.emplace(keyOf(L, sim.s), (int)st.size());
       if (fresh) {
-        if (st.size() >= cap) { f.capped = true; id.erase(it); continue; }
-        st.push_back(sim.s); parent.push_back((int)h); dir.push_back((uint8_t)d);
+        if (st.size() >= cap) { f.capped = true; unseen[h] = 1; id.erase(it); continue; }
+        st.push_back(sim.s); parent.push_back((int)h); dir.push_back((uint8_t)d); depth.push_back(depth[h] + 1);
       }
       links.push_back({(int)h, it->second});
     }
@@ -885,9 +885,14 @@ static Feel feelOf(const Level& L, size_t rooms, size_t cap) {
   for (auto& l : links) head[l.second + 1]++;
   for (int i = 0; i < n; i++) head[i + 1] += head[i];
   auto at = head; for (auto& l : links) from[at[l.second]++] = l.first;
-  vector<int> q; for (int i = 0; i < n; i++) if (good[i]) q.push_back(i);
-  for (size_t i = 0; i < q.size(); i++) for (int k = head[q[i]]; k < head[q[i] + 1]; k++) if (!good[from[k]]) { good[from[k]] = 1; q.push_back(from[k]); }
-  f.states = n; f.lost = 100.0 * (n - (int)q.size()) / n;
+  auto spread = [&](vector<char>& m) {  // to everything from which one of these can be reached
+    vector<int> q; for (int i = 0; i < n; i++) if (m[i]) q.push_back(i);
+    for (size_t i = 0; i < q.size(); i++) for (int k = head[q[i]]; k < head[q[i] + 1]; k++) if (!m[from[k]]) { m[from[k]] = 1; q.push_back(from[k]); }
+  };
+  spread(good); spread(unseen);
+  int won = 0, dead = 0;
+  for (int i = 0; i < n; i++) if (!f.capped || depth[i] <= (int)f.sol.size()) { won += good[i]; dead += !good[i] && !unseen[i]; }
+  f.states = n; f.lost = 100.0 * dead / (won + dead);
   int last = -1, run = 0; char way = 0;
   sim.s = L.start; sim.ev = Events{};
   for (char c : f.sol) {
@@ -896,7 +901,7 @@ static Feel feelOf(const Level& L, size_t rooms, size_t cap) {
       sim.s = was;
       if (DN[d] == c || !sim.step(d)) continue;
       auto it = id.find(keyOf(L, sim.s));
-      trap |= it != id.end() && !good[it->second];
+      trap |= it != id.end() && !good[it->second] && !unseen[it->second];
     }
     f.traps += trap;
     sim.s = was; sim.ev = ev; sim.step((int)(strchr(DN, c) - DN));
@@ -1015,12 +1020,12 @@ static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned
   double now = price(first, is), least = now;
   int tried = 0;
   for (double at; (at = spent()) < 1;) {
-    double T = 5.0 * pow(0.06, at);
-    if (tried++ % 400 == 399) { cur = best; now = least; }
+    double T = 16.0 * pow(0.02, at);  // wander first, then settle
+    if (tried++ % 400 == 399 && at > 0.5) { cur = best; now = least; }
     Proto p = cur; bool moved = false;
     for (int times = 1 + pick(g, 3); times--;) {
       int k = pick(g, 20); Room& M = p.rooms[pick(g, 4) ? is.big : pick(g, (int)rooms)];
-      if (k < 3) moved |= widen(p, is.big, g, first.rooms[is.big].name == 'O' ? 10 : 9);
+      if (k < 3) { int w = pick(g, 2) ? is.big : pick(g, (int)rooms); moved |= widen(p, w, g, first.rooms[w].name == 'O' ? 10 : w == is.big ? 9 : 7); }
       else if (k < 9) {
         if (M.n < 3 || bare.find(M.name) != string::npos) continue;
         int x = 1 + pick(g, M.n - 2), y = 1 + pick(g, M.n - 2), w = 1 + pick(g, 3), h = 1 + pick(g, 3), v = pick(g, 4) == 0;
@@ -1052,7 +1057,7 @@ static pair<string, string> loosen(const RawLevel& raw, double seconds, unsigned
     int n = quick.depth[quick.goal];
     if (n * 20 < len * 17 || n > len * 4 / 3 + 3) continue;
     Feel f = feelOf(L, rooms, cap);
-    if (f.sol.empty() || (f.capped && !was.capped) || (n - f.strolls) * 20 < work * 18 || f.big != is.big || f.turns + 1 < is.turns) continue;
+    if (f.sol.empty() || (f.capped && !was.capped) || (n - f.strolls) * 20 < work * 18 || f.turns + 1 < is.turns) continue;
     for (int e = ENTER; e < EVENTS; e++) if (f.ev[e] && !is.ev[e] && e != ENTER && e != EXIT) fine = false;
     if (!fine) continue;
     double c = price(p, f);

@@ -104,27 +104,27 @@ twin T A
 room A
 #######
 #...@*#
-#.p...#
+#...p.#
 #####..
 #.....#
 #..A.T#
 ###B###
 room B
 ##.##
-##..#
 #...#
+##..#
 #*y.#
 #####
-solution rrrddlldddrddluuuuruldluurulllrrrruulu
+solution rddlldddrddluuuuruldluurulllrrrruulu
 
 level swap-7
 room A
 =========
 =========
 #########
-###.....#
-###p...AB
-###...*@#
+#.......#
+#...p..AB
+#......*#
 #########
 =========
 =========
@@ -134,33 +134,37 @@ room B
 ....#
 ###*#
 ##.##
-solution rrrrrrrudrrurrduludldrurdduullluldrd
+over A 7 4 @
+solution rrrrrrudrrurrduludldrurdduullluldldrur
 
 level swap-8
 side
 room A
 #########
-#.###...#
-#.###...#
-#..##...#
-*.B.A..p.
-#..###..#
-#.####..#
-#.####..#
+###...###
+###...###
+###...###
+BA..p....
+#.......#
+#.......#
+#.......#
 ####.####
 room B
 ##.##
 ##C.#
-.#*@.
-##..#
+.#...
+##*@#
 ##.##
 room C
-#####
-#...#
-#...#
-#...#
-##.##
-solution rrlllllldluuuuruulddddudrddll
+#######
+#.....#
+#.....#
+#.....#
+#.....#
+#.....#
+###.###
+over A 0 4 *
+solution llllldluuuuruulddddudrddlld
 
 level swap-9
 side
