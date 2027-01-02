@@ -117,25 +117,22 @@ room B
 #####
 solution rddlldddrddluuuuruldluurulllrrrruulu
 
-level swap-7
+level swap-17
 room A
-=========
-=========
-#########
-#.......#
-#...p..AB
-#......*#
-#########
-=========
-=========
+###B###
+#...A.#
+#.....#
+#.....#
+#p...@#
+#y...*#
+#######
 room B
-##.##
-#*y.#
-....#
-###*#
-##.##
-over A 7 4 @
-solution rrrrrrudrrurrduludldrurdduullluldldrur
+#####
+#...#
+#...#
+#...#
+##*##
+solution uurrrruldluuuruuldddduddrdllulddrrrurd
 
 level swap-8
 side
@@ -225,25 +222,25 @@ room B
 ##.##
 solution dddddldrurddldrrrrdruudrrrrrr
 
-level swap-11
+level swap-18
 side tough
 room A
 =========
 =========
-#########
-###.....#
-###.p..AB
-###*...@#
-#########
+####.####
+#*......#
+#@......#
+#..p.A..#
+####B####
 =========
 =========
 room B
 ##.##
-#*y.#
-....#
-###*#
+#*..#
+#..y.
+#*###
 ##.##
-solution rrrrrrudrrurrduludldrurdduullluldrdlllrrr
+solution rdddruluuurrdluldddrdrlulldddrdluuuuuurullldl
 
 level swap-13
 side tough

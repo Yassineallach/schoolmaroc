@@ -1684,3 +1684,50 @@ goals BC
 need inf
 walls 0.2
 len 16 44
+; Round trip and Swap shop again, with more room
+recipe round-g
+ban inf
+outer 0
+room A 7 B
+room B 7 A
+crates 1 AB
+player AB
+goals yAB
+need exit boxexit
+walls 0.15
+len 30 46
+recipe round-h
+ban inf
+outer 0
+room A 7 C
+room B 5 A
+room C 5 B
+crates 1 AB
+player AB
+goals yAB
+need exit boxexit
+walls 0.15
+len 30 62
+recipe swap-h
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+crates 2 A
+player A
+goals yA
+need swap
+walls 0.15
+len 30 46
+recipe swap-i
+ban inf
+outer 0
+room A 7 A
+room B 5 A
+room C 5 A
+crates 0
+player AB
+goals yAB
+need swap
+walls 0.15
+len 30 46

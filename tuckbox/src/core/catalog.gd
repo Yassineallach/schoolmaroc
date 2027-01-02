@@ -34,6 +34,8 @@ const WORLDS: Array[Dictionary] = [
 const CHALLENGE := "25_nuts"  # the first world behind the ending
 ## Main levels open past the last solved one, so one hard puzzle never stops play.
 const LOOKAHEAD := 2
+## Main puzzles that took the place of another, and which.
+const REPLACED := {"round-21": "round-7", "round-22": "round-8", "swap-17": "swap-7"}
 ## Shown beside the board, because these levels bend a rule learned earlier.
 const HOUSE_RULES := {
 	"enterfirst": "House rule: going in comes before pushing",
@@ -116,15 +118,22 @@ static func is_complete(world: int) -> bool:
 	return solved_count(world, false) + solved_count(world, true) == levels(world).size()
 
 
+## Solved, or the puzzle that used to be in its place was. That keeps open what had opened,
+## but the new one is still there to be solved.
+static func _is_passed(level: Dictionary) -> bool:
+	return Progress.is_solved(level.id) or Progress.is_solved(REPLACED.get(level.id, ""))
+
+
 ## A world opens once two thirds of the main levels of the one before are solved.
 ## A world with solved levels stays open, so adding one before it locks nobody out.
 ## The final challenge and the worlds after it open together, with the ending.
 static func is_world_open(world: int) -> bool:
-	if world == 0 or Progress.open_all or solved_count(world, false) + solved_count(world, true) > 0:
+	if world == 0 or Progress.open_all or levels(world).any(_is_passed):
 		return true
 	if world > last_lesson().x:
 		return has_ended()
-	return is_world_open(world - 1) and solved_count(world - 1, false) * 3 >= main_count(world - 1) * 2
+	var passed := levels(world - 1).filter(func(level: Dictionary) -> bool: return not level.side and _is_passed(level)).size()
+	return is_world_open(world - 1) and passed * 3 >= main_count(world - 1) * 2
 
 
 ## The end of the main path: its last level, in the world before the final challenge.
@@ -149,7 +158,7 @@ static func is_level_open(world: int, index: int) -> bool:
 		return true  # its extras are the shorter ones, for when the path is stuck
 	var unsolved_before := 0
 	for i in index:
-		if not is_side(world, i) and not Progress.is_solved(levels(world)[i].id):
+		if not is_side(world, i) and not _is_passed(levels(world)[i]):
 			unsolved_before += 1
 	return unsolved_before < LOOKAHEAD
 

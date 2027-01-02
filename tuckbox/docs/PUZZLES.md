@@ -65,11 +65,11 @@ Trays has 13 levels, about as many as Empty. Swap shop has 13 where the original
 
 ## Same ruler on both games
 
-Measured 29 December 2026 on 0.14.0, and 2 January 2027 on 0.21.0. The original's side is 13 of its boards, rebuilt privately from pictures its developer
+Measured 29 December 2026 on 0.14.0, and 2 January 2027 on 0.22.0. The original's side is 13 of its boards, rebuilt privately from pictures its developer
 published, whose every position could be searched. They are mostly from its early worlds, so this is a small sample.
 All figures are medians along a shortest solution.
 
-| | 13 original boards | 0.14.0, all 414 | 0.21.0, all 423 |
+| | 13 original boards | 0.14.0, all 414 | 0.22.0, all 423 |
 |---|---|---|---|
 | Moves | 35 | 33 | 37 |
 | Share of moves that push something | 35% | 38% | not measured again |
@@ -77,18 +77,18 @@ All figures are medians along a shortest solution.
 | Times the player goes into or out of a box | 2 | 3 | not measured again |
 | Different rules met | 5 | 6 | not measured again |
 | Boxes, the player included, and goals | 6 and 3 | 6 and 3 | the same pieces |
-| Positions that can be reached | 6,900 | 6,300 | 10,700 |
+| Positions that can be reached | 6,900 | 6,300 | 10,900 |
 | Positions from which the level is lost | 58% | 68% | 54% |
 | Floor of the biggest room | 29 squares | 22 squares | 30 squares |
 
 Until 0.19.0 ours were tighter, and a wrong move cost more often. In 0.20.0 most levels were loosened, and in 0.21.0 Round trip and
-Swap shop again, see "Loosening" below. Steps of the solution beside which a wrong one loses the level went from 1,283 in all to 728,
-and 164 levels now have none, where 69 had. Still harsher than the rest: Hard nuts (76% lost) and Together (70%).
+Swap shop again, see "Loosening" below. In 0.22.0 the six strictest of those two worlds were replaced. Steps of the solution beside which a wrong one loses the level went from 1,283 in all to 710,
+and 167 levels now have none, where 69 had. Still harsher than the rest: Hard nuts (76% lost) and Together (70%).
 
-16 levels, 7 of them in Swap shop, have too many positions to see them all. Up to 0.20.0 whatever lay beyond the edge of the search was
+17 levels, 8 of them in Swap shop, have too many positions to see them all. Up to 0.20.0 whatever lay beyond the edge of the search was
 counted as lost, which made Swap shop look far worse than it is: 78%, where 50% was true. For these the figure now comes from a sample of
-positions no further from the start than the solution is long, each of which was tried. Round trip went from 77% to 59%, Swap shop
-from 50% to 48%. Before 0.20.0, half of our
+positions no further from the start than the solution is long, each of which was tried. Round trip went from 77% to 53%, and its strictest
+level from 97% to 72%. Swap shop went from 50% to 41%, and its strictest from 80% to 60%. Before 0.20.0, half of our
 levels shared the outline of their biggest room with another level in the same world, because each find is also made into a twist.
 
 Since 0.15.0 there is also an ending that opens the last three worlds, a speed setting, nine levels in three other drawing
@@ -139,7 +139,11 @@ and fewer positions that are lost. It keeps only what still
 
 Each level was tried two to four times and the best kept, or the old one where nothing was better. Versions whose solution came
 close to another level's in the same world were passed over: 7 pairs are alike now, where 25 were. First levels of up to
-10 moves were left as they were, and the order of the levels is the same.
+10 moves were left as they were, and the order of the levels is the same, but for Round trip.
+
+Six levels that would not loosen without losing their idea made way for new ones in 0.22.0: round-7, 8, 12 and 19, swap-7 and 11.
+They were chosen from about 1,400 finds by length, share lost, room, and then by eye. A new level has a new id, since saves go by id. Who had solved
+a replaced main level still has the next world open (`REPLACED` in `src/core/catalog.gd`).
 
 ## What a script cannot do
 

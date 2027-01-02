@@ -119,39 +119,40 @@ over A 5 5 *
 over B 3 2 @
 solution rdldlllrrrurdddldrrrdrrulllllrrurr
 
-level round-7
+level round-21
 room A
-####*####
-##......#
-#####...#
-###....y#
-###......
-###.p...#
-###....B#
-###.....#
-#########
+###.###
+#.....#
+#.p.B.#
+......#
+#.....#
+#.....#
+#######
 room B
+##.##
+#*#@#
+..#A.
+#.y.#
 #####
-#.A.#
-*@...
-#...#
-#####
-solution rrddruulurluurdldrrrrurlddrulurrrdrrull
+solution uruudddrdldrrrdrrrrrrrlllllllulluuluuu
 
-level round-8
+level round-22
 room A
-##@##
-#...#
-.y.B.
-#####
-##*##
+###.###
+#y@...#
+#....B#
+#p....#
+#.....#
+#.....#
+#######
 room B
-#####
-#.p.#
-...*#
-#.A*#
-#####
-solution ddddrrrrdrrrrrrurrdlllruruudulldrdrruru
+##.##
+##..#
+*#y.*
+##A.#
+##.##
+over A 1 1 *
+solution ururrrdulluuuudddddddrrdddduuulldlurrull
 
 level round-11
 room A
@@ -175,24 +176,6 @@ room C
 #..##
 ##.##
 solution ldddruuuuuudlddruuuuuuruldddduuuuuuuuuulu
-
-level round-12
-side
-room A
-###@###
-#.....#
-#.....#
-.y.B...
-#######
-#######
-###*###
-room B
-#####
-#.p*#
-....#
-#.A*#
-#####
-solution dlllrrrrrrdrrrrrrurrdlllruurruudullddrulurdrd
 
 level round-14
 side
@@ -239,25 +222,60 @@ room B
 over A 3 1 *
 solution ddlldduuuulurdruuulurddruuuruuldddduuuuluuruull
 
-level round-19
+level round-23
+side
+room A
+###.###
+#.....#
+#.....#
+#......
+#....y#
+#....B#
+###.###
+room B
+#######
+#*...*#
+#.....#
+#Cp....
+#.....#
+#.....#
+#######
+room C
+###.###
+#..A..#
+#.....#
+@.....*
+#.....#
+#.....#
+###.###
+solution llulluuurddluuuuruuldldrrrruurruulurrrrrdllluurr
+
+level round-24
 side tough
 room A
-####.####
-#@......#
-#.......#
-#......##
-#......#*
-#......##
-#..B.p..#
-#...y...#
-####.####
+#######
+#.B..*#
+#.....#
+#....@#
+#.....#
+#.y...#
+###.###
 room B
-##.##
-#...#
-#.*A#
-#.#.#
 #####
-solution ulldldrurdurrdlulddddrdulldrurdddddrddluuuuudldrurdddddlll
+#C.*#
+..###
+#p..#
+##.##
+room C
+###.###
+#A....#
+#.....#
+#......
+#.....#
+#.....#
+###.###
+over C 1 1 *
+solution ullrrdddlldrurdddrddluuuuuuulurrrldruuluuuulurrrrrllulllluuuurr
 
 level round-20
 side tough

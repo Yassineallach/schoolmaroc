@@ -400,6 +400,23 @@ func _awards() -> void:
 	await _tap(_named(_main._screen, "Undo"))
 	_check("undo does not take it away", _progress.has_earned("lift"))
 
+	print("  Replaced puzzles")
+	var trip: int = range(catalog.WORLDS.size()).filter(func(i: int) -> bool: return catalog.WORLDS[i].file == "10_round")[0]
+	_progress._solved = {}
+	_progress.open_all = false
+	for i in trip:
+		for level: Dictionary in catalog.levels(i):
+			_progress._solved[level.id] = 999
+	for id in ["round-1", "round-3", "round-5", "round-17"]:
+		_progress._solved[id] = 999
+	_check("four of nine do not open the next world", not catalog.is_world_open(trip + 1))
+	_progress._solved["round-7"] = 999  # both have left the game
+	_progress._solved["round-8"] = 999
+	_check("a world opened with puzzles since replaced stays open", catalog.is_world_open(trip + 1))
+	_check("the new ones are not solved by that", catalog.solved_count(trip, false) == 4 and not _progress.is_solved("round-21"))
+	_progress.open_all = true
+	_check("those replaced are gone, and those in their place are there", catalog.REPLACED.keys().all(func(id: String) -> bool: return _level(id).x >= 0 and _level(catalog.REPLACED[id]).x < 0))
+
 	print("  Old saves")
 	_progress._earned = {}
 	_progress._solved = {}
